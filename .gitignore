@@ -1,2 +1,3 @@
-*.txt
+ConfiguracaoVm.txt
 build/
+.vscode/

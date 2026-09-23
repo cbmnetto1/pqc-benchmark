@@ -72,7 +72,7 @@ static int test_ecdsa(void)
     /*
      * Verify válido
      */
-    printf("Verify válido: ");
+    printf("Verify valido: ");
 
     if (!ecdsa_p384_verify(
             key,
@@ -120,6 +120,7 @@ static int test_ecdsa(void)
     }
 
     printf("REJEITADA (OK)\n");
+    ERR_clear_error();   /* falha esperada, não deve poluir a fila */
 
     OPENSSL_free(signature);
     EVP_PKEY_free(key);
@@ -181,7 +182,7 @@ static int test_mldsa(void)
     /*
      * Verify válido
      */
-    printf("Verify válido: ");
+    printf("Verify valido: ");
 
     if (!mldsa_65_verify(
             key,
@@ -229,7 +230,7 @@ static int test_mldsa(void)
     }
 
     printf("REJEITADA (OK)\n");
-
+    ERR_clear_error();   /* falha esperada, não deve poluir a fila */
     OPENSSL_free(signature);
     EVP_PKEY_free(key);
 

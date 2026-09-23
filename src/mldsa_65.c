@@ -45,71 +45,45 @@ int mldsa_65_sign(
     size_t required_size = 0;
     int result = 0;
 
-    if (pkey == NULL ||
-        message == NULL ||
-        signature == NULL ||
-        signature_len == NULL)
+    if (pkey == NULL || message == NULL ||
+        signature == NULL || signature_len == NULL)
         return 0;
 
     *signature = NULL;
     *signature_len = 0;
 
     ctx = EVP_MD_CTX_new();
-
     if (ctx == NULL)
         goto cleanup;
 
-    /*
-     * ML-DSA utiliza sua própria operação de assinatura.
-     */
-    if (EVP_DigestSignInit(
-            ctx,
-            NULL,
-            NULL,
-            NULL,
-            pkey) <= 0)
+    if (EVP_DigestSignInit(ctx, NULL, NULL, NULL, pkey) <= 0)
         goto cleanup;
 
-    if (EVP_DigestSignUpdate(
-            ctx,
-            message,
-            message_len) <= 0)
-        goto cleanup;
-
-    /*
-     * Obtém o tamanho da assinatura.
-     */
-    if (EVP_DigestSignFinal(
-            ctx,
-            NULL,
-            &required_size) <= 0)
+    /* 1ª chamada: obtém o tamanho (mensagem já é passada) */
+    if (EVP_DigestSign(ctx, NULL, &required_size,
+                       message, message_len) <= 0)
         goto cleanup;
 
     *signature = OPENSSL_malloc(required_size);
-
     if (*signature == NULL)
         goto cleanup;
 
     *signature_len = required_size;
 
-    if (EVP_DigestSignFinal(
-            ctx,
-            *signature,
-            signature_len) <= 0)
+    /* 2ª chamada: gera a assinatura */
+    if (EVP_DigestSign(ctx, *signature, signature_len,
+                       message, message_len) <= 0)
         goto cleanup;
 
     result = 1;
 
 cleanup:
-
     if (!result) {
         OPENSSL_free(*signature);
         *signature = NULL;
         *signature_len = 0;
     }
-
     EVP_MD_CTX_free(ctx);
-
     return result;
 }
 
@@ -124,38 +98,21 @@ int mldsa_65_verify(
     EVP_MD_CTX *ctx = NULL;
     int result = 0;
 
-    if (pkey == NULL ||
-        message == NULL ||
-        signature == NULL)
+    if (pkey == NULL || message == NULL || signature == NULL)
         return 0;
 
     ctx = EVP_MD_CTX_new();
-
     if (ctx == NULL)
         return 0;
 
-    if (EVP_DigestVerifyInit(
-            ctx,
-            NULL,
-            NULL,
-            NULL,
-            pkey) <= 0)
+    if (EVP_DigestVerifyInit(ctx, NULL, NULL, NULL, pkey) <= 0)
         goto cleanup;
 
-    if (EVP_DigestVerifyUpdate(
-            ctx,
-            message,
-            message_len) <= 0)
-        goto cleanup;
-
-    result = EVP_DigestVerifyFinal(
-        ctx,
-        signature,
-        signature_len);
+    /* One-shot: 1 = válida, 0 = inválida, <0 = erro */
+    result = EVP_DigestVerify(ctx, signature, signature_len,
+                              message, message_len);
 
 cleanup:
-
     EVP_MD_CTX_free(ctx);
-
     return result == 1;
 }

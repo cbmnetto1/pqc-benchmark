@@ -20,8 +20,7 @@
 
 /* Mesma mensagem (e mesmo tamanho) para os dois algoritmos. */
 static const unsigned char MESSAGE[] =
-    "Mensagem experimental para benchmark "
-    "criptografico ECDSA P-384 e ML-DSA-65.";
+    "Mensagem experimental para teste";
 #define MESSAGE_LEN (sizeof(MESSAGE) - 1)
 
 typedef struct {
@@ -43,8 +42,8 @@ static void usage(const char *prog)
         "  --warmup N      iteracoes de warm-up por operacao (padrao 200)\n"
         "  --outdir DIR    diretorio de resultados           (padrao results)\n"
         "  --kat-dir DIR   diretorio dos vetores KAT         (padrao kat)\n"
-        "  --cpu N         fixa o processo no nucleo N (Linux)\n"
-        "  --skip-kat      pula o bloqueio por KAT (NAO usar em dados finais)\n",
+        "  --cpu N         fixa o processo no nucleo N       (Linux)\n"
+        "  --skip-kat      pula o bloqueio por KAT\n",
         prog);
 }
 

@@ -1,0 +1,69 @@
+{
+  "testGroups": [
+    {
+      "tgId": 3,
+      "tests": [
+        {
+          "tcId": 31,
+          "testPassed": false
+        },
+        {
+          "tcId": 32,
+          "testPassed": false
+        },
+        {
+          "tcId": 33,
+          "testPassed": true
+        },
+        {
+          "tcId": 34,
+          "testPassed": false
+        },
+        {
+          "tcId": 35,
+          "testPassed": false
+        },
+        {
+          "tcId": 36,
+          "testPassed": false
+        },
+        {
+          "tcId": 37,
+          "testPassed": false
+        },
+        {
+          "tcId": 38,
+          "testPassed": false
+        },
+        {
+          "tcId": 39,
+          "testPassed": false
+        },
+        {
+          "tcId": 40,
+          "testPassed": false
+        },
+        {
+          "tcId": 41,
+          "testPassed": false
+        },
+        {
+          "tcId": 42,
+          "testPassed": false
+        },
+        {
+          "tcId": 43,
+          "testPassed": true
+        },
+        {
+          "tcId": 44,
+          "testPassed": true
+        },
+        {
+          "tcId": 45,
+          "testPassed": false
+        }
+      ]
+    }
+  ]
+}

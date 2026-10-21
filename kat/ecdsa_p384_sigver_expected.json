@@ -1,0 +1,16 @@
+{
+  "testGroups": [
+    {
+      "tgId": 37,
+      "tests": [
+        { "tcId": 253, "testPassed": false },
+        { "tcId": 254, "testPassed": false },
+        { "tcId": 255, "testPassed": false },
+        { "tcId": 256, "testPassed": true },
+        { "tcId": 257, "testPassed": false },
+        { "tcId": 258, "testPassed": false },
+        { "tcId": 259, "testPassed": false }
+      ]
+    }
+  ]
+}

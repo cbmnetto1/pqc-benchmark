@@ -124,10 +124,24 @@ int ecdsa_p384_verify(
     const unsigned char *signature,
     size_t signature_len)
 {
+    return ecdsa_p384_verify_md(pkey, EVP_sha384(), message, message_len,
+                                signature, signature_len);
+}
+
+
+int ecdsa_p384_verify_md(
+    EVP_PKEY *pkey,
+    const EVP_MD *md,
+    const unsigned char *message,
+    size_t message_len,
+    const unsigned char *signature,
+    size_t signature_len)
+{
     EVP_MD_CTX *ctx = NULL;
     int result = 0;
 
     if (pkey == NULL ||
+        md == NULL ||
         message == NULL ||
         signature == NULL)
         return 0;
@@ -140,7 +154,7 @@ int ecdsa_p384_verify(
     if (EVP_DigestVerifyInit(
             ctx,
             NULL,
-            EVP_sha384(),
+            md,
             NULL,
             pkey) <= 0)
         goto cleanup;

@@ -21,6 +21,7 @@ add_executable(pqc-benchmark
     src/algo.c
     src/bench.c
     src/kat.c
+    src/json.c
     src/env_info.c
     src/logger.c
     src/mldsa_65.c

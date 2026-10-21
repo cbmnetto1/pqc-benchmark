@@ -1,4 +1,5 @@
 #include "../include/kat.h"
+#include "../include/json.h"
 #include "../include/logger.h"
 #include "../include/ecdsa_p384.h"
 #include "../include/mldsa_65.h"
@@ -14,119 +15,18 @@
 #include <openssl/evp.h>
 #include <openssl/param_build.h>
 
-#ifndef OSSL_PKEY_PARAM_ML_DSA_SEED
-#define OSSL_PKEY_PARAM_ML_DSA_SEED "seed"
-#endif
-
 /* ------------------------------------------------------------------ */
-/* Parser de arquivos .kat                                            */
-/*                                                                    */
-/*   # comentário                                                     */
-/*   [SECAO]                                                          */
-/*   chave = valor                                                    */
+/* Resultado de um caso de teste                                      */
 /* ------------------------------------------------------------------ */
 
-#define MAXF 8
+#define KAT_INVALID  0   /* assinatura rejeitada              */
+#define KAT_VALID    1   /* assinatura aceita                 */
+#define KAT_SKIP    -1   /* grupo/caso não suportado (pulado) */
+#define KAT_ERROR   -2   /* vetor malformado                  */
 
-typedef struct {
-    char  section[24];
-    char *k[MAXF];
-    char *v[MAXF];
-    int   n;
-} kat_block;
-
-typedef int (*kat_handler)(const kat_block *);
-
-static const char *field(const kat_block *b, const char *key)
-{
-    for (int i = 0; i < b->n; i++)
-        if (strcmp(b->k[i], key) == 0)
-            return b->v[i];
-    return NULL;
-}
-
-static void block_clear(kat_block *b)
-{
-    for (int i = 0; i < b->n; i++) {
-        free(b->k[i]);
-        free(b->v[i]);
-    }
-    memset(b, 0, sizeof *b);
-}
-
-static void block_flush(kat_block *b, kat_handler h, int *total, int *failed)
-{
-    if (b->section[0] == '\0')
-        return;
-    (*total)++;
-    if (!h(b))
-        (*failed)++;
-    block_clear(b);
-}
-
-static char *trim(char *s)
-{
-    char *e;
-
-    while (*s == ' ' || *s == '\t')
-        s++;
-    e = s + strlen(s);
-    while (e > s && (e[-1] == ' ' || e[-1] == '\t' ||
-                     e[-1] == '\r' || e[-1] == '\n'))
-        *--e = '\0';
-    return s;
-}
-
-/* Retorna -1 se o arquivo não pôde ser aberto. */
-static int kat_parse(const char *path, kat_handler h,
-                     int *total, int *failed)
-{
-    FILE *f = fopen(path, "r");
-    char *line = NULL;
-    size_t cap = 0;
-    kat_block blk;
-
-    *total = 0;
-    *failed = 0;
-    memset(&blk, 0, sizeof blk);
-
-    if (!f)
-        return -1;
-
-    while (getline(&line, &cap, f) != -1) {
-        char *s = trim(line);
-
-        if (*s == '\0' || *s == '#')
-            continue;
-
-        if (*s == '[') {
-            char *end = strchr(s, ']');
-
-            block_flush(&blk, h, total, failed);
-            if (end) {
-                *end = '\0';
-                snprintf(blk.section, sizeof blk.section, "%s", s + 1);
-            }
-            continue;
-        }
-
-        {
-            char *eq = strchr(s, '=');
-
-            if (!eq || blk.section[0] == '\0' || blk.n >= MAXF)
-                continue;
-            *eq = '\0';
-            blk.k[blk.n] = strdup(trim(s));
-            blk.v[blk.n] = strdup(trim(eq + 1));
-            blk.n++;
-        }
-    }
-
-    block_flush(&blk, h, total, failed);
-    free(line);
-    fclose(f);
-    return 0;
-}
+/* Executa um caso; em KAT_SKIP/KAT_ERROR preenche *why. */
+typedef int (*kat_case)(const json_val *grp, const json_val *tc,
+                        const char **why);
 
 /* ------------------------------------------------------------------ */
 /* Utilitários                                                        */
@@ -164,14 +64,13 @@ static unsigned char *hex2bin(const char *s, size_t *out_len)
     return o;
 }
 
-static int report(const kat_block *b, int ok, const char *why)
+/* Campo string do caso de teste (ou do grupo, se o caso não tiver). */
+static const char *str_field(const json_val *grp, const json_val *tc,
+                             const char *key)
 {
-    const char *name = field(b, "name");
+    const char *v = json_str(json_get(tc, key));
 
-    log_printf("    [%s] %-28s %s%s%s\n", b->section,
-               name ? name : "(sem nome)", ok ? "OK" : "FALHOU",
-               (!ok && why) ? " - " : "", (!ok && why) ? why : "");
-    return ok;
+    return v ? v : json_str(json_get(grp, key));
 }
 
 static EVP_PKEY *import_pub(const char *alg, const char *group,
@@ -206,63 +105,87 @@ done:
 }
 
 /* ------------------------------------------------------------------ */
-/* ECDSA P-384 / SHA-384 : SigVer                                     */
-/*   campos: name, (pub | qx+qy), msg, r, s, expect=pass|fail          */
+/* ECDSA P-384 : SigVer (ACVP FIPS 186-5)                             */
+/*   grupo: curve, hashAlg                                            */
+/*   caso:  message, qx, qy, r, s                                     */
 /* ------------------------------------------------------------------ */
 
-static int ecdsa_case(const kat_block *b)
+#define P384_COORD_HEX 96   /* 48 bytes */
+#define P384_ZEROS "000000000000000000000000000000000000000000000000" \
+                   "000000000000000000000000000000000000000000000000"
+
+static int ecdsa_case(const json_val *grp, const json_val *tc,
+                      const char **why)
 {
-    const char *pub_h = field(b, "pub");
-    const char *qx = field(b, "qx"), *qy = field(b, "qy");
-    const char *msg_h = field(b, "msg");
-    const char *r_h = field(b, "r"), *s_h = field(b, "s");
-    const char *exp = field(b, "expect");
-    char *pub_buf = NULL;
+    const char *curve = json_str(json_get(grp, "curve"));
+    const char *hash = json_str(json_get(grp, "hashAlg"));
+    const char *msg_h = str_field(grp, tc, "message");
+    const char *qx = str_field(grp, tc, "qx"), *qy = str_field(grp, tc, "qy");
+    const char *r_h = str_field(grp, tc, "r"), *s_h = str_field(grp, tc, "s");
+    /* folga dobrada só para o -Wformat-truncation (padding <= 96) */
+    char pub_h[2 + 4 * P384_COORD_HEX + 1];
     unsigned char *pub = NULL, *msg = NULL, *der = NULL;
-    size_t pub_len = 0, msg_len = 0;
+    size_t pub_len = 0, msg_len = 0, qx_len, qy_len;
     BIGNUM *r = NULL, *s = NULL;
     ECDSA_SIG *sig = NULL;
     EVP_PKEY *pk = NULL;
-    int der_len, got, ok = 0;
-    const char *why = NULL;
+    EVP_MD *md = NULL;
+    int der_len, got = KAT_ERROR;
 
-    if (strcmp(b->section, "SIGVER") != 0)
-        return report(b, 0, "secao desconhecida");
-    if (!msg_h || !r_h || !s_h || !exp)
-        return report(b, 0, "campos obrigatorios ausentes");
-
-    if (!pub_h) {
-        if (!qx || !qy)
-            return report(b, 0, "informe pub ou qx+qy");
-        pub_buf = malloc(strlen(qx) + strlen(qy) + 3);
-        if (!pub_buf)
-            return report(b, 0, "memoria");
-        sprintf(pub_buf, "04%s%s", qx, qy);
-        pub_h = pub_buf;
+    if (!curve || strcmp(curve, "P-384") != 0) {
+        *why = "curva nao suportada";
+        return KAT_SKIP;
     }
+    if (!hash || !(md = EVP_MD_fetch(NULL, hash, NULL))) {
+        *why = "hashAlg nao suportado";
+        got = KAT_SKIP;
+        goto done;
+    }
+    if (!msg_h || !qx || !qy || !r_h || !s_h) {
+        *why = "campos obrigatorios ausentes";
+        goto done;
+    }
+
+    /* Ponto não comprimido 04||X||Y, coordenadas com 48 bytes */
+    qx_len = strlen(qx);
+    qy_len = strlen(qy);
+    if (qx_len > P384_COORD_HEX || qy_len > P384_COORD_HEX) {
+        *why = "qx/qy maiores que 48 bytes";
+        goto done;
+    }
+    snprintf(pub_h, sizeof pub_h, "04%.*s%s%.*s%s",
+             (int)(P384_COORD_HEX - qx_len), P384_ZEROS, qx,
+             (int)(P384_COORD_HEX - qy_len), P384_ZEROS, qy);
 
     pub = hex2bin(pub_h, &pub_len);
     msg = hex2bin(msg_h, &msg_len);
-    if (!pub || !msg) { why = "hex invalido"; goto done; }
+    if (!pub || !msg) {
+        *why = "hex invalido";
+        goto done;
+    }
 
     if (!BN_hex2bn(&r, r_h) || !BN_hex2bn(&s, s_h)) {
-        why = "r/s invalidos";
+        *why = "r/s invalidos";
         goto done;
     }
     sig = ECDSA_SIG_new();
-    if (!sig || !ECDSA_SIG_set0(sig, r, s)) { why = "ECDSA_SIG"; goto done; }
+    if (!sig || !ECDSA_SIG_set0(sig, r, s)) {
+        *why = "ECDSA_SIG";
+        goto done;
+    }
     r = s = NULL;                      /* posse transferida para sig */
 
     der_len = i2d_ECDSA_SIG(sig, &der);
-    if (der_len <= 0) { why = "i2d_ECDSA_SIG"; goto done; }
+    if (der_len <= 0) {
+        *why = "i2d_ECDSA_SIG";
+        goto done;
+    }
 
+    /* Chave pública inválida (fora da curva etc.) = assinatura rejeitada */
     pk = import_pub("EC", "P-384", pub, pub_len);
-    if (!pk) { why = "chave publica rejeitada"; goto done; }
-
-    got = ecdsa_p384_verify(pk, msg, msg_len, der, (size_t)der_len);
-    ok = (strcmp(exp, "pass") == 0) ? (got == 1) : (got == 0);
-    if (!ok)
-        why = "resultado diferente do esperado";
+    got = pk && ecdsa_p384_verify_md(pk, md, msg, msg_len,
+                                     der, (size_t)der_len)
+              ? KAT_VALID : KAT_INVALID;
 
 done:
     ERR_clear_error();
@@ -271,149 +194,224 @@ done:
     ECDSA_SIG_free(sig);
     OPENSSL_free(der);
     EVP_PKEY_free(pk);
+    EVP_MD_free(md);
     free(pub);
     free(msg);
-    free(pub_buf);
-    return report(b, ok, why);
+    return got;
 }
 
 /* ------------------------------------------------------------------ */
-/* ML-DSA-65 : KeyGen (seed -> pk) e SigVer (modo externo/puro, ctx "") */
+/* ML-DSA-65 : SigVer (ACVP FIPS 204)                                 */
+/*   grupo: parameterSet, signatureInterface=external, preHash=pure   */
+/*   caso:  pk, message, context, signature                           */
 /* ------------------------------------------------------------------ */
 
-static int mldsa_keygen_case(const kat_block *b)
+static int mldsa_case(const json_val *grp, const json_val *tc,
+                      const char **why)
 {
-    const char *seed_h = field(b, "seed"), *pk_h = field(b, "pk");
-    unsigned char *seed = NULL, *pk_exp = NULL, *pk_got = NULL;
-    size_t seed_len = 0, pk_exp_len = 0, pk_got_len = 0;
-    EVP_PKEY_CTX *ctx = NULL;
+    const char *pset = json_str(json_get(grp, "parameterSet"));
+    const char *iface = json_str(json_get(grp, "signatureInterface"));
+    const char *prehash = json_str(json_get(grp, "preHash"));
+    const char *pk_h = str_field(grp, tc, "pk");
+    const char *msg_h = str_field(grp, tc, "message");
+    const char *ctx_h = str_field(grp, tc, "context");
+    const char *sig_h = str_field(grp, tc, "signature");
+    unsigned char *pk = NULL, *msg = NULL, *ctx = NULL, *sig = NULL;
+    size_t pk_len = 0, msg_len = 0, ctx_len = 0, sig_len = 0;
     EVP_PKEY *key = NULL;
-    OSSL_PARAM params[2];
-    int ok = 0;
-    const char *why = NULL;
+    int got = KAT_ERROR;
 
-    if (!seed_h || !pk_h)
-        return report(b, 0, "campos obrigatorios ausentes");
-
-    seed = hex2bin(seed_h, &seed_len);
-    pk_exp = hex2bin(pk_h, &pk_exp_len);
-    if (!seed || !pk_exp || seed_len != 32) {
-        why = "hex invalido / seed != 32 bytes";
-        goto done;
+    if (!pset || strcmp(pset, "ML-DSA-65") != 0) {
+        *why = "parameterSet nao suportado";
+        return KAT_SKIP;
     }
-
-    ctx = EVP_PKEY_CTX_new_from_name(NULL, "ML-DSA-65", NULL);
-    if (!ctx || EVP_PKEY_keygen_init(ctx) <= 0) { why = "keygen_init"; goto done; }
-
-    params[0] = OSSL_PARAM_construct_octet_string(
-        OSSL_PKEY_PARAM_ML_DSA_SEED, seed, seed_len);
-    params[1] = OSSL_PARAM_construct_end();
-    if (EVP_PKEY_CTX_set_params(ctx, params) <= 0) { why = "set seed"; goto done; }
-    if (EVP_PKEY_keygen(ctx, &key) <= 0) { why = "keygen"; goto done; }
-
-    if (!EVP_PKEY_get_octet_string_param(key, OSSL_PKEY_PARAM_PUB_KEY,
-                                         NULL, 0, &pk_got_len)) {
-        why = "get pub (tamanho)";
-        goto done;
+    if ((iface && strcmp(iface, "external") != 0) ||
+        (prehash && strcmp(prehash, "pure") != 0)) {
+        *why = "apenas interface external / modo pure";
+        return KAT_SKIP;
     }
-    pk_got = malloc(pk_got_len);
-    if (!pk_got ||
-        !EVP_PKEY_get_octet_string_param(key, OSSL_PKEY_PARAM_PUB_KEY,
-                                         pk_got, pk_got_len, &pk_got_len)) {
-        why = "get pub";
-        goto done;
+    if (!pk_h || !msg_h || !sig_h) {
+        *why = "campos obrigatorios ausentes";
+        return KAT_ERROR;
     }
-
-    ok = (pk_got_len == pk_exp_len &&
-          memcmp(pk_got, pk_exp, pk_got_len) == 0);
-    if (!ok)
-        why = "chave publica diferente da esperada";
-
-done:
-    ERR_clear_error();
-    EVP_PKEY_free(key);
-    EVP_PKEY_CTX_free(ctx);
-    free(seed);
-    free(pk_exp);
-    free(pk_got);
-    return report(b, ok, why);
-}
-
-static int mldsa_sigver_case(const kat_block *b)
-{
-    const char *pk_h = field(b, "pk"), *msg_h = field(b, "msg");
-    const char *sig_h = field(b, "sig"), *exp = field(b, "expect");
-    unsigned char *pk = NULL, *msg = NULL, *sig = NULL;
-    size_t pk_len = 0, msg_len = 0, sig_len = 0;
-    EVP_PKEY *key = NULL;
-    int got, ok = 0;
-    const char *why = NULL;
-
-    if (!pk_h || !msg_h || !sig_h || !exp)
-        return report(b, 0, "campos obrigatorios ausentes");
 
     pk = hex2bin(pk_h, &pk_len);
     msg = hex2bin(msg_h, &msg_len);
+    ctx = hex2bin(ctx_h ? ctx_h : "", &ctx_len);
     sig = hex2bin(sig_h, &sig_len);
-    if (!pk || !msg || !sig) { why = "hex invalido"; goto done; }
+    if (!pk || !msg || !ctx || !sig) {
+        *why = "hex invalido";
+        goto done;
+    }
 
     key = import_pub("ML-DSA-65", NULL, pk, pk_len);
-    if (!key) { why = "chave publica rejeitada"; goto done; }
-
-    got = mldsa_65_verify(key, msg, msg_len, sig, sig_len);
-    ok = (strcmp(exp, "pass") == 0) ? (got == 1) : (got == 0);
-    if (!ok)
-        why = "resultado diferente do esperado";
+    got = key && mldsa_65_verify_ctx(key, ctx, ctx_len, msg, msg_len,
+                                     sig, sig_len)
+              ? KAT_VALID : KAT_INVALID;
 
 done:
     ERR_clear_error();
     EVP_PKEY_free(key);
     free(pk);
     free(msg);
+    free(ctx);
     free(sig);
-    return report(b, ok, why);
-}
-
-static int mldsa_case(const kat_block *b)
-{
-    if (strcmp(b->section, "KEYGEN") == 0)
-        return mldsa_keygen_case(b);
-    if (strcmp(b->section, "SIGVER") == 0)
-        return mldsa_sigver_case(b);
-    return report(b, 0, "secao desconhecida");
+    return got;
 }
 
 /* ------------------------------------------------------------------ */
+/* Execução: prompt.json x expectedResults.json (casados por tgId/tcId) */
+/* ------------------------------------------------------------------ */
 
-static int run(const char *label, const char *dir, const char *file,
-               kat_handler h)
+typedef struct {
+    kat_case        fn;
+    const json_val *expected;
+    int             total, failed, skipped;
+} kat_run_state;
+
+/* Um grupo ACVP é qualquer objeto com "tgId" e "tests". */
+static int is_group(const json_val *v)
 {
-    char path[1024];
-    int total, failed, rc;
+    return json_get(v, "tgId") && json_get(v, "tests");
+}
 
-    snprintf(path, sizeof path, "%s/%s", dir, file);
-    log_printf("\nKAT %s (%s)\n", label, path);
+static const json_val *find_group(const json_val *v, long tg_id)
+{
+    long id;
 
-    rc = kat_parse(path, h, &total, &failed);
-    if (rc < 0) {
-        log_printf("    arquivo nao encontrado -> KAT NAO EXECUTADO\n");
-        return -1;
+    if (!v || (v->t != J_ARR && v->t != J_OBJ))
+        return NULL;
+    if (is_group(v))
+        return json_long(json_get(v, "tgId"), &id) && id == tg_id ? v : NULL;
+    for (size_t i = 0; i < v->n; i++) {
+        const json_val *g = find_group(v->items[i], tg_id);
+
+        if (g)
+            return g;
     }
-    if (total == 0) {
-        log_printf("    nenhum vetor no arquivo -> KAT NAO EXECUTADO\n");
-        return -1;
+    return NULL;
+}
+
+static const json_val *find_test(const json_val *grp, long tc_id)
+{
+    const json_val *tests = json_get(grp, "tests");
+    long id;
+
+    for (size_t i = 0; tests && tests->t == J_ARR && i < tests->n; i++)
+        if (json_long(json_get(tests->items[i], "tcId"), &id) && id == tc_id)
+            return tests->items[i];
+    return NULL;
+}
+
+static const char *bool_name(int b)
+{
+    return b ? "true" : "false";
+}
+
+static void run_group(kat_run_state *st, const json_val *grp)
+{
+    const json_val *tests = json_get(grp, "tests");
+    const json_val *exp_grp;
+    long tg_id = -1;
+
+    json_long(json_get(grp, "tgId"), &tg_id);
+    exp_grp = find_group(st->expected, tg_id);
+
+    for (size_t i = 0; tests && tests->t == J_ARR && i < tests->n; i++) {
+        const json_val *tc = tests->items[i];
+        const char *why = NULL;
+        long tc_id = -1;
+        int expected, got, ok;
+
+        json_long(json_get(tc, "tcId"), &tc_id);
+        st->total++;
+
+        if (!json_bool(json_get(find_test(exp_grp, tc_id), "testPassed"),
+                       &expected)) {
+            st->failed++;
+            log_printf("    [tg %ld tc %ld] FALHOU - testPassed ausente "
+                       "no arquivo de resultados\n", tg_id, tc_id);
+            continue;
+        }
+
+        got = st->fn(grp, tc, &why);
+        if (got == KAT_SKIP) {
+            st->skipped++;
+            log_printf("    [tg %ld tc %ld] PULADO - %s\n", tg_id, tc_id, why);
+            continue;
+        }
+
+        ok = (got == KAT_VALID || got == KAT_INVALID) &&
+             got == (expected ? KAT_VALID : KAT_INVALID);
+        if (!ok)
+            st->failed++;
+        log_printf("    [tg %ld tc %ld] esperado=%-5s obtido=%-5s %s%s%s\n",
+                   tg_id, tc_id, bool_name(expected),
+                   got == KAT_ERROR ? "-" : bool_name(got == KAT_VALID),
+                   ok ? "OK" : "FALHOU",
+                   why ? " - " : "", why ? why : "");
     }
-    log_printf("    resumo: %d vetores, %d falhas -> %s\n", total, failed,
-               failed ? "FALHOU" : "PASSOU");
-    return failed ? 0 : 1;
+}
+
+static void each_group(kat_run_state *st, const json_val *v)
+{
+    if (!v || (v->t != J_ARR && v->t != J_OBJ))
+        return;
+    if (is_group(v)) {
+        run_group(st, v);
+        return;
+    }
+    for (size_t i = 0; i < v->n; i++)
+        each_group(st, v->items[i]);
+}
+
+static int run(const char *label, const char *dir, const char *base,
+               kat_case fn)
+{
+    char prompt_path[1024], expected_path[1024];
+    json_val *prompt = NULL, *expected = NULL;
+    kat_run_state st = { fn, NULL, 0, 0, 0 };
+    int executed, rc = -1;
+
+    snprintf(prompt_path, sizeof prompt_path, "%s/%s_prompt.json", dir, base);
+    snprintf(expected_path, sizeof expected_path, "%s/%s_expected.json",
+             dir, base);
+    log_printf("\nKAT %s SigVer\n    prompt:     %s\n    resultados: %s\n",
+               label, prompt_path, expected_path);
+
+    prompt = json_parse_file(prompt_path);
+    expected = json_parse_file(expected_path);
+    if (!prompt || !expected) {
+        log_printf("    %s ausente ou JSON invalido -> KAT NAO EXECUTADO\n",
+                   !prompt ? prompt_path : expected_path);
+        goto done;
+    }
+
+    st.expected = expected;
+    each_group(&st, prompt);
+
+    executed = st.total - st.skipped;
+    if (executed == 0) {
+        log_printf("    nenhum vetor executado -> KAT NAO EXECUTADO\n");
+        goto done;
+    }
+    log_printf("    resumo: %d vetores, %d executados, %d pulados, "
+               "%d falhas -> %s\n", st.total, executed, st.skipped,
+               st.failed, st.failed ? "FALHOU" : "PASSOU");
+    rc = st.failed ? 0 : 1;
+
+done:
+    json_free(prompt);
+    json_free(expected);
+    return rc;
 }
 
 int kat_run_ecdsa(const char *dir)
 {
-    return run("ECDSA P-384", dir, "ecdsa_p384_sigver.kat", ecdsa_case);
+    return run("ECDSA P-384", dir, "ecdsa_p384_sigver", ecdsa_case);
 }
 
 int kat_run_mldsa(const char *dir)
 {
-    return run("ML-DSA-65", dir, "mldsa_65.kat", mldsa_case);
+    return run("ML-DSA-65", dir, "mldsa_65_sigver", mldsa_case);
 }

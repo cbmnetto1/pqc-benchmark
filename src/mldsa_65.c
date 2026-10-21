@@ -1,5 +1,8 @@
 #include "../include/mldsa_65.h"
 
+#include <openssl/core_names.h>
+#include <openssl/params.h>
+
 int mldsa_65_keygen(EVP_PKEY **pkey)
 {
     EVP_PKEY_CTX *ctx = NULL;
@@ -95,17 +98,44 @@ int mldsa_65_verify(
     const unsigned char *signature,
     size_t signature_len)
 {
+    return mldsa_65_verify_ctx(pkey, NULL, 0, message, message_len,
+                               signature, signature_len);
+}
+
+
+int mldsa_65_verify_ctx(
+    EVP_PKEY *pkey,
+    const unsigned char *context,
+    size_t context_len,
+    const unsigned char *message,
+    size_t message_len,
+    const unsigned char *signature,
+    size_t signature_len)
+{
     EVP_MD_CTX *ctx = NULL;
+    OSSL_PARAM params[2];
     int result = 0;
 
     if (pkey == NULL || message == NULL || signature == NULL)
+        return 0;
+
+    /* FIPS 204: ctx com mais de 255 bytes é erro -> assinatura rejeitada */
+    if (context_len > MLDSA_65_MAX_CONTEXT_LEN ||
+        (context == NULL && context_len > 0))
         return 0;
 
     ctx = EVP_MD_CTX_new();
     if (ctx == NULL)
         return 0;
 
-    if (EVP_DigestVerifyInit(ctx, NULL, NULL, NULL, pkey) <= 0)
+    /* ctx vazio é o padrão do OpenSSL; só enviamos o parâmetro se houver */
+    params[0] = OSSL_PARAM_construct_octet_string(
+        OSSL_SIGNATURE_PARAM_CONTEXT_STRING,
+        (void *)context, context_len);
+    params[1] = OSSL_PARAM_construct_end();
+
+    if (EVP_DigestVerifyInit_ex(ctx, NULL, NULL, NULL, NULL, pkey,
+                                context_len > 0 ? params : NULL) <= 0)
         goto cleanup;
 
     /* One-shot: 1 = válida, 0 = inválida, <0 = erro */

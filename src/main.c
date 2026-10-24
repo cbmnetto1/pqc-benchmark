@@ -3,6 +3,7 @@
 #endif
 
 #include <errno.h>
+#include <limits.h>
 #include <sched.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,13 +24,17 @@ static const unsigned char MESSAGE[] =
     "Mensagem experimental para teste";
 #define MESSAGE_LEN (sizeof(MESSAGE) - 1)
 
+/* Valores especiais de config.cpu */
+#define CPU_AUTO  -2   /* último núcleo disponível (padrão) */
+#define CPU_NONE  -1   /* não fixar (--no-pin)              */
+
 typedef struct {
     int         samples;   /* número de amostras por algoritmo/operação */
     double      window_s;  /* janela de medição (s)                     */
     int         warmup;    /* iterações de warm-up por operação         */
     const char *outdir;
     const char *katdir;
-    int         cpu;       /* -1 = não fixar                            */
+    int         cpu;       /* núcleo, CPU_AUTO ou CPU_NONE              */
     int         skip_kat;
 } config;
 
@@ -42,9 +47,39 @@ static void usage(const char *prog)
         "  --warmup N      iteracoes de warm-up por operacao (padrao 200)\n"
         "  --outdir DIR    diretorio de resultados           (padrao results)\n"
         "  --kat-dir DIR   diretorio dos vetores KAT         (padrao kat)\n"
-        "  --cpu N         fixa o processo no nucleo N       (Linux)\n"
+        "  --cpu N         fixa o processo no nucleo N\n"
+        "                  (padrao: ultimo nucleo disponivel)\n"
+        "  --no-pin        nao fixa o processo em nenhum nucleo\n"
         "  --skip-kat      pula o bloqueio por KAT\n",
         prog);
+}
+
+/* Converte o texto inteiro; rejeita vazio, lixo no final e estouro. */
+static int parse_int(const char *s, int *out)
+{
+    char *end;
+    long v;
+
+    errno = 0;
+    v = strtol(s, &end, 10);
+    if (end == s || *end != '\0' || errno == ERANGE ||
+        v < INT_MIN || v > INT_MAX)
+        return 0;
+    *out = (int)v;
+    return 1;
+}
+
+static int parse_double(const char *s, double *out)
+{
+    char *end;
+    double v;
+
+    errno = 0;
+    v = strtod(s, &end);
+    if (end == s || *end != '\0' || errno == ERANGE)
+        return 0;
+    *out = v;
+    return 1;
 }
 
 static int parse_args(int argc, char **argv, config *c)
@@ -54,23 +89,72 @@ static int parse_args(int argc, char **argv, config *c)
     c->warmup = 200;
     c->outdir = "results";
     c->katdir = "kat";
-    c->cpu = -1;
+    c->cpu = CPU_AUTO;
     c->skip_kat = 0;
 
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
         int has_val = (i + 1 < argc);
+        int ok = 1;
 
-        if (!strcmp(a, "--samples") && has_val)      c->samples = atoi(argv[++i]);
-        else if (!strcmp(a, "--window") && has_val)  c->window_s = atof(argv[++i]);
-        else if (!strcmp(a, "--warmup") && has_val)  c->warmup = atoi(argv[++i]);
+        if (!strcmp(a, "--samples") && has_val)      ok = parse_int(argv[++i], &c->samples);
+        else if (!strcmp(a, "--window") && has_val)  ok = parse_double(argv[++i], &c->window_s);
+        else if (!strcmp(a, "--warmup") && has_val)  ok = parse_int(argv[++i], &c->warmup);
         else if (!strcmp(a, "--outdir") && has_val)  c->outdir = argv[++i];
         else if (!strcmp(a, "--kat-dir") && has_val) c->katdir = argv[++i];
-        else if (!strcmp(a, "--cpu") && has_val)     c->cpu = atoi(argv[++i]);
+        else if (!strcmp(a, "--cpu") && has_val)
+            ok = parse_int(argv[++i], &c->cpu) &&
+                 c->cpu >= 0 && c->cpu < CPU_SETSIZE;
+        else if (!strcmp(a, "--no-pin"))             c->cpu = CPU_NONE;
         else if (!strcmp(a, "--skip-kat"))           c->skip_kat = 1;
         else return 0;
+
+        if (!ok)
+            return 0;
     }
     return c->samples > 0 && c->window_s > 0.0 && c->warmup >= 0;
+}
+
+/* Maior núcleo permitido ao processo. Evita o cpu0, que no Linux atende
+ * mais interrupções e tarefas do sistema; só o devolve se for o único. */
+static int pick_cpu(void)
+{
+    cpu_set_t set;
+
+    if (sched_getaffinity(0, sizeof set, &set) != 0)
+        return -1;
+    for (int i = CPU_SETSIZE - 1; i >= 0; i--)
+        if (CPU_ISSET(i, &set))
+            return i;
+    return -1;
+}
+
+/* Fixa o processo conforme cfg.cpu. Devolve o núcleo fixado ou -1. */
+static int pin_cpu(int cpu)
+{
+    cpu_set_t set;
+
+    if (cpu == CPU_NONE) {
+        log_printf("afinidade: nao fixada (--no-pin)\n");
+        return -1;
+    }
+    if (cpu == CPU_AUTO)
+        cpu = pick_cpu();
+    if (cpu < 0) {
+        log_printf("AVISO: nenhum nucleo disponivel encontrado; "
+                   "rodando sem afinidade fixa\n");
+        return -1;
+    }
+
+    CPU_ZERO(&set);
+    CPU_SET(cpu, &set);
+    if (sched_setaffinity(0, sizeof set, &set) != 0) {
+        log_printf("AVISO: nao foi possivel fixar no nucleo %d: %s; "
+                   "rodando sem afinidade fixa\n", cpu, strerror(errno));
+        return -1;
+    }
+    log_printf("afinidade: processo fixado no nucleo %d\n", cpu);
+    return cpu;
 }
 
 static void utc_stamp(char *out, size_t n, const char *fmt)
@@ -84,13 +168,22 @@ static void utc_stamp(char *out, size_t n, const char *fmt)
         snprintf(out, n, "unknown");
 }
 
-static int ensure_dir(const char *path)
+/* Cria o diretório. Com must_be_new, um diretório já existente é erro
+ * (evita que duas execuções no mesmo segundo se sobrescrevam). */
+static int ensure_dir(const char *path, int must_be_new)
 {
-    if (mkdir(path, 0755) != 0 && errno != EEXIST) {
-        fprintf(stderr, "Nao foi possivel criar %s: %s\n",
-                path, strerror(errno));
-        return 0;
-    }
+    if (mkdir(path, 0755) == 0 || (errno == EEXIST && !must_be_new))
+        return 1;
+    fprintf(stderr, "Nao foi possivel criar %s: %s\n",
+            path, strerror(errno));
+    return 0;
+}
+
+/* Copia a fila de erros do OpenSSL para o log (stdout + raw.log). */
+static int log_ossl_error(const char *str, size_t len, void *u)
+{
+    (void)u;
+    log_printf("    %.*s", (int)len, str);
     return 1;
 }
 
@@ -100,7 +193,7 @@ int main(int argc, char **argv)
     char run_id[32], rundir[512], path[600], ts[40];
     const algo_ops *ALGOS[2] = { &ALGO_ECDSA, &ALGO_MLDSA };
     FILE *csv;
-    int kat_e, kat_m;
+    int kat_e, kat_m, pinned;
     unsigned long long total_errors = 0;
 
     if (!parse_args(argc, argv, &cfg)) {
@@ -110,10 +203,10 @@ int main(int argc, char **argv)
 
     /* ---------- 1. Inicialização do ambiente ---------- */
     utc_stamp(run_id, sizeof run_id, "%Y%m%dT%H%M%SZ");
-    if (!ensure_dir(cfg.outdir))
+    if (!ensure_dir(cfg.outdir, 0))
         return 1;
     snprintf(rundir, sizeof rundir, "%s/run_%s", cfg.outdir, run_id);
-    if (!ensure_dir(rundir))
+    if (!ensure_dir(rundir, 1))
         return 1;
 
     snprintf(path, sizeof path, "%s/raw.log", rundir);
@@ -131,20 +224,18 @@ int main(int argc, char **argv)
                cfg.samples * 2.0 * OP_COUNT * cfg.window_s / 60.0);
     log_printf("mensagem : %zu bytes (identica para ambos)\n", MESSAGE_LEN);
 
-    if (cfg.cpu >= 0) {
-        cpu_set_t set;
-
-        CPU_ZERO(&set);
-        CPU_SET(cfg.cpu, &set);
-        if (sched_setaffinity(0, sizeof set, &set) != 0)
-            log_printf("AVISO: nao foi possivel fixar no nucleo %d: %s\n",
-                       cfg.cpu, strerror(errno));
-        else
-            log_printf("processo fixado no nucleo %d\n", cfg.cpu);
+    pinned = pin_cpu(cfg.cpu);
+    /* Núcleo pedido explicitamente e não aplicado: não rodar algo diferente
+     * do que foi pedido. No modo automático, segue sem afinidade. */
+    if (cfg.cpu >= 0 && pinned != cfg.cpu) {
+        log_printf("Nucleo %d pedido em --cpu nao pode ser usado. "
+                   "Abortando.\n", cfg.cpu);
+        log_close();
+        return 1;
     }
 
     snprintf(path, sizeof path, "%s/env.txt", rundir);
-    env_collect(path);
+    env_collect(path, pinned);
 
     /* ---------- 2. Known Answer Tests ---------- */
     log_printf("\n========================================\n");
@@ -188,7 +279,7 @@ int main(int argc, char **argv)
         if (!functional_check(ALGOS[i], MESSAGE, MESSAGE_LEN)) {
             log_printf("\nVerificacao funcional FALHOU para %s. Abortando.\n",
                        ALGOS[i]->variant);
-            ERR_print_errors_fp(stderr);
+            ERR_print_errors_cb(log_ossl_error, NULL);
             log_close();
             return 4;
         }

@@ -37,6 +37,21 @@ target_compile_definitions(pqc-benchmark PRIVATE
     BUILD_CFLAGS="${BUILD_FLAGS_STR}"
 )
 
+# Commit do código gravado em env.txt; regenerado a cada build
+find_package(Git QUIET)
+set(GENERATED_DIR ${CMAKE_BINARY_DIR}/generated)
+add_custom_target(git_version
+    COMMAND ${CMAKE_COMMAND}
+        -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
+        -DSRC_DIR=${CMAKE_SOURCE_DIR}
+        -DOUT=${GENERATED_DIR}/git_version.h
+        -P ${CMAKE_SOURCE_DIR}/cmake/git_version.cmake
+    BYPRODUCTS ${GENERATED_DIR}/git_version.h
+    VERBATIM
+)
+add_dependencies(pqc-benchmark git_version)
+target_include_directories(pqc-benchmark PRIVATE ${GENERATED_DIR})
+
 target_compile_options(pqc-benchmark PRIVATE -Wall -Wextra)
 
 target_link_libraries(pqc-benchmark

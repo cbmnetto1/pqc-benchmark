@@ -87,7 +87,9 @@ int functional_check(const algo_ops *a,
     ok = 1;
 
 done:
-    ERR_clear_error();
+    /* Em falha, mantém a fila de erros do OpenSSL para o chamador registrar */
+    if (ok)
+        ERR_clear_error();
     free(bad_msg);
     free(bad_sig);
     OPENSSL_free(sig);

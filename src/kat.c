@@ -106,7 +106,7 @@ done:
 
 /* ------------------------------------------------------------------ */
 /* ECDSA P-384 : SigVer (ACVP FIPS 186-5)                             */
-/*   grupo: curve, hashAlg                                            */
+/*   grupo: curve, hashAlg (apenas P-384 / SHA2-384 são executados)   */
 /*   caso:  message, qx, qy, r, s                                     */
 /* ------------------------------------------------------------------ */
 
@@ -129,17 +129,16 @@ static int ecdsa_case(const json_val *grp, const json_val *tc,
     BIGNUM *r = NULL, *s = NULL;
     ECDSA_SIG *sig = NULL;
     EVP_PKEY *pk = NULL;
-    EVP_MD *md = NULL;
     int der_len, got = KAT_ERROR;
 
     if (!curve || strcmp(curve, "P-384") != 0) {
         *why = "curva nao suportada";
         return KAT_SKIP;
     }
-    if (!hash || !(md = EVP_MD_fetch(NULL, hash, NULL))) {
-        *why = "hashAlg nao suportado";
-        got = KAT_SKIP;
-        goto done;
+    /* Mesmo hash fixo de ecdsa_p384_sign/verify */
+    if (!hash || strcmp(hash, "SHA2-384") != 0) {
+        *why = "hashAlg nao suportado (apenas SHA2-384)";
+        return KAT_SKIP;
     }
     if (!msg_h || !qx || !qy || !r_h || !s_h) {
         *why = "campos obrigatorios ausentes";
@@ -183,8 +182,7 @@ static int ecdsa_case(const json_val *grp, const json_val *tc,
 
     /* Chave pública inválida (fora da curva etc.) = assinatura rejeitada */
     pk = import_pub("EC", "P-384", pub, pub_len);
-    got = pk && ecdsa_p384_verify_md(pk, md, msg, msg_len,
-                                     der, (size_t)der_len)
+    got = pk && ecdsa_p384_verify(pk, msg, msg_len, der, (size_t)der_len)
               ? KAT_VALID : KAT_INVALID;
 
 done:
@@ -194,7 +192,6 @@ done:
     ECDSA_SIG_free(sig);
     OPENSSL_free(der);
     EVP_PKEY_free(pk);
-    EVP_MD_free(md);
     free(pub);
     free(msg);
     return got;

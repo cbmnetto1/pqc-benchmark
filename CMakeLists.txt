@@ -58,3 +58,40 @@ target_link_libraries(pqc-benchmark
     PRIVATE
     OpenSSL::Crypto
 )
+
+# ============================================================
+# Etapa 2 - TLS 1.3 em rede emulada (executável separado).
+# Reaproveita, sem modificar, keygen, logger e coleta de ambiente
+# da etapa 1. Precisa também da libssl e de pthreads.
+# ============================================================
+find_package(Threads REQUIRED)
+
+add_executable(tls-bench
+    src/tls/tls_main.c
+    src/tls/tls_util.c
+    src/tls/tls_certs.c
+    src/tls/tls_server.c
+    src/tls/tls_client.c
+    src/tls/tls_kat.c
+    src/kat.c
+    src/json.c
+    src/env_info.c
+    src/logger.c
+    src/ecdsa_p384.c
+    src/mldsa_65.c
+)
+
+target_compile_definitions(tls-bench PRIVATE
+    _GNU_SOURCE
+    BUILD_CFLAGS="${BUILD_FLAGS_STR}"
+)
+add_dependencies(tls-bench git_version)
+target_include_directories(tls-bench PRIVATE ${GENERATED_DIR})
+target_compile_options(tls-bench PRIVATE -Wall -Wextra)
+
+target_link_libraries(tls-bench
+    PRIVATE
+    OpenSSL::SSL
+    OpenSSL::Crypto
+    Threads::Threads
+)

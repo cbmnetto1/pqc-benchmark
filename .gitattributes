@@ -1,0 +1,3 @@
+# Scripts executados na VM Linux: sempre LF (CRLF quebra o bash).
+*.sh text eol=lf
+*.py text eol=lf

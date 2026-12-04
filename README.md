@@ -15,6 +15,10 @@ Nas duas etapas, só o algoritmo de assinatura muda. Todo o resto (mensagem,
 procedimento, parâmetros TLS, ordem de execução) é igual para os dois
 algoritmos.
 
+O repositório também contém os **dados brutos** das campanhas usadas no TCC
+(`results/`) e os **scripts de análise** que geram as tabelas e figuras do
+trabalho a partir deles (`analysis/`).
+
 ---
 
 ## Sumário
@@ -25,6 +29,7 @@ algoritmos.
 - [Etapa 1: benchmark das primitivas](#etapa-1-benchmark-das-primitivas)
 - [Etapa 2: TLS 1.3 em rede emulada](#etapa-2-tls-13-em-rede-emulada)
 - [Ambiente de referência](#ambiente-de-referência)
+- [Dados do TCC](#dados-do-tcc)
 - [Análise dos dados](#análise-dos-dados)
 
 ---
@@ -57,7 +62,13 @@ algoritmos.
 ├── scripts/tls/
 │   ├── netns.sh            # topologia: namespaces, veth e perfis netem
 │   └── run_tls.sh          # campanha completa da etapa 2
-└── results/                # criado na execução (uma pasta por campanha)
+├── results/                # uma pasta por campanha (inclui os dados do TCC)
+│   ├── run_<UTC>/          #   etapa 1
+│   └── tls/run_<UTC>/      #   etapa 2
+└── analysis/               # análise estatística (Python)
+    ├── analisar_benchmark.py  # etapa 1: tabelas e figuras
+    ├── analisar_tls.py        # etapa 2: tabelas e figuras
+    └── requirements.txt       # dependências (numpy, scipy, matplotlib)
 ```
 
 ---
@@ -125,8 +136,10 @@ O build gera `build/pqc-benchmark` e `build/tls-bench`. Observações:
 
 ### Como funciona
 
-O `pqc-benchmark` executa uma campanha em cinco fases. Uma falha em
-qualquer fase interrompe a campanha.
+O `pqc-benchmark` executa uma campanha em cinco fases. Uma falha nas fases 1
+a 4 interrompe a campanha. Na fase 5, uma operação que falha é contabilizada
+na coluna `errors` sem interromper a medição, e o programa termina com o
+código 2.
 
 1. **Inicialização.** Cria `results/run_<UTC>/`, abre o `raw.log`, fixa o
    processo num único núcleo (por padrão o de maior número, evitando o
@@ -306,17 +319,27 @@ Assim como na etapa 1, a ordem ECDSA/ML-DSA alterna a cada amostra.
   servidor e 3 verificações no cliente.
 - **Saturação do servidor no experimento de vazão.** `server_cpu_cores_used`
   próximo de 1 confirma que o servidor (num único núcleo) é o limite.
-- **Núcleos separados.** Numa VM de 4 vCPUs, o núcleo 0 fica com o sistema
-  e o netem, os núcleos 1–2 com o cliente e o núcleo 3 com o servidor.
+- **Núcleos separados.** Numa VM de 4 vCPUs, o servidor fica no núcleo 3, o
+  cliente de latência no núcleo 1 e o cliente de vazão nos núcleos 1–2. O
+  núcleo 0 não é atribuído a nenhum componente, mas também não é isolado; o
+  processamento de rede do kernel (pilha TCP/IP, veth e netem) não é fixado
+  em núcleos específicos.
 
 ### Como rodar
 
 Campanha completa, como root (perfis `lan wan lossy`, 10 amostras × 100
 conexões de latência e 10 janelas de 10 s de vazão por algoritmo e perfil).
-Leva cerca de 1 h a 1 h 30, e o perfil `lossy` é o mais lento:
+Leva cerca de 40 min:
 
 ```bash
 sudo bash scripts/tls/run_tls.sh
+```
+
+As campanhas do TCC usaram 384 clientes simultâneos no perfil `wan`, e não o
+padrão de 512. Para reproduzi-las exatamente:
+
+```bash
+sudo CONC_wan=384 bash scripts/tls/run_tls.sh
 ```
 
 Teste rápido (cerca de 5 min):
@@ -413,7 +436,7 @@ Os dados do TCC foram coletados neste ambiente, que fica registrado no
 |---|---|
 | Host | Intel Core i5-10400F @ 2.90 GHz |
 | Virtualização | VM Hyper-V, 4 vCPUs, 4 GB de RAM |
-| Sistema | Ubuntu Server 26.04 LTS (kernel 7.0) |
+| Sistema | Ubuntu Server 26.04 LTS (kernel 7.0.0-31 na etapa 1 e 7.0.0-38 na etapa 2) |
 | OpenSSL | 3.5.5 (pacote do sistema) |
 | Compilador | gcc 15.2.0, `-O3 -DNDEBUG` |
 
@@ -423,11 +446,84 @@ variáveis.
 
 ---
 
+## Dados do TCC
+
+A pasta `results/` contém as seis campanhas usadas no TCC: três execuções
+independentes de cada etapa.
+
+| Pasta | Etapa | Início (UTC) | Commit | Kernel |
+|---|---|---|---|---|
+| `results/run_20261027T002937Z` | 1 | 27/10/2026 00:29 | `19cc7ca` | 7.0.0-31 |
+| `results/run_20261027T011043Z` | 1 | 27/10/2026 01:10 | `19cc7ca` | 7.0.0-31 |
+| `results/run_20261027T015116Z` | 1 | 27/10/2026 01:51 | `19cc7ca` | 7.0.0-31 |
+| `results/tls/run_20261110T230039Z` | 2 | 10/11/2026 23:00 | `2cac35f` | 7.0.0-38 |
+| `results/tls/run_20261110T233953Z` | 2 | 10/11/2026 23:39 | `2cac35f` | 7.0.0-38 |
+| `results/tls/run_20261111T003638Z` | 2 | 11/11/2026 00:36 | `2cac35f` | 7.0.0-38 |
+
+Observações:
+
+- A etapa 1 usou os parâmetros padrão (30 amostras, janelas de 10 s, 200
+  iterações de warm-up). A etapa 2 usou os padrões do script, exceto
+  `CONC_wan=384`.
+- Entre os commits `19cc7ca` e `2cac35f`, o código da etapa 1 não mudou: só
+  foram acrescentados o executável `tls-bench` e seu cabeçalho.
+- Os KATs e as validações funcionais passaram nas seis campanhas, e nenhuma
+  medição registrou falha no cliente.
+- Os arquivos `certs/<algo>/*.key` são chaves privadas de teste, geradas
+  apenas para o experimento.
+
+---
+
 ## Análise dos dados
 
-Este projeto só **coleta** dados: grava as medições brutas em CSV, sem
-agregar ou descartar nada. A análise estatística (médias, intervalos de
-confiança, testes de hipótese, gráficos) é feita fora deste repositório,
-a partir dos arquivos `results.csv`, `latency.csv`, `throughput.csv` e
-`certs/*.csv`.
+Os programas de medição só **coletam** dados: gravam as medições brutas em
+CSV, sem agregar nem descartar nada. A análise estatística é feita pelos
+scripts em `analysis/`, que leem esses CSVs e geram as tabelas e figuras do
+TCC.
+
+### Como rodar
+
+Requer Python 3 com as dependências de `analysis/requirements.txt`. Os
+resultados do TCC foram gerados com Python 3.15, numpy 2.5.4, scipy 1.18.1 e
+matplotlib 3.11.2. Na raiz do repositório:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # no Windows: .venv\Scripts\activate
+pip install -r analysis/requirements.txt
+
+python analysis/analisar_benchmark.py results --saida analysis/output
+python analysis/analisar_tls.py results/tls --saida analysis/output/tls
+```
+
+Informe os caminhos como acima: sem argumentos, os scripts procuram os dados
+em `analysis/results`.
+
+Cada script analisa cada campanha separadamente e também o conjunto
+consolidado das três:
+
+| Script | Saída | Conteúdo |
+|---|---|---|
+| `analisar_benchmark.py` | `analysis/output/run_<UTC>/` e `analysis/output/consolidado/` | Vazão por operação, vazão por amostra em ordem cronológica e razões ML-DSA/ECDSA (figuras); estatísticas, razões, tamanhos, efeito da posição e reprodutibilidade (tabelas) |
+| `analisar_tls.py` | `analysis/output/tls/run_<UTC>/` e `analysis/output/tls/consolidado/` | Latência, distribuição acumulada, vazão, ordem das amostras, razões, bytes do handshake e tempos X.509 (figuras); as tabelas correspondentes, mais a decomposição em RTTs |
+
+As figuras são gravadas em PNG (300 dpi) e PDF, e as tabelas em CSV e LaTeX.
+
+### Métodos
+
+- **Etapa 1:** a unidade amostral é a janela de 10 s (90 por algoritmo e
+  operação no consolidado). Calcula média, desvio padrão, coeficiente de
+  variação, mediana e intervalo de confiança de 95% pela distribuição *t* de
+  Student.
+- **Etapa 2, latência:** a unidade amostral é a mediana das 100 conexões de
+  cada amostra; os percentis 95 e 99 são calculados sobre todas as conexões.
+  A latência TLS é expressa em RTTs dividindo-a pela duração da conexão TCP.
+- **Etapa 2, vazão:** a unidade amostral é a janela de 10 s.
+- **X.509:** mediana, média e percentil 95 dos tempos de cada repetição.
+- **Comparação entre algoritmos:** razão ML-DSA/ECDSA calculada dentro de
+  cada amostra (os dois algoritmos são medidos em sequência) e resumida pela
+  média geométrica, com intervalo de confiança *t* sobre o logaritmo das
+  razões.
+- **Controles:** teste *t* de Welch entre a 1ª e a 2ª posição de execução na
+  amostra e variação (máximo − mínimo) / média entre as campanhas.
 

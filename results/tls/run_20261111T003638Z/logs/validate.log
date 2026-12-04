@@ -1,0 +1,16 @@
+VALIDACAO FUNCIONAL TLS - P-384 em 10.10.0.1:4431
+  [PASS] conexao valida (CA correta)
+         versao=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 grupo=X25519MLKEM768 folha=EC cadeia=2 certs/1131 B | c->s=1466 B s->c=2628 B | 4.057 ms
+  [PASS] rejeita cadeia com CA nao confiavel (/home/user/pqc-benchmark/results/tls/run_20261111T003638Z/certs/mldsa/root.pem)
+    falha em tls_handshake | ssl_error=1 | verify=unable to get local issuer certificate
+  [PASS] rejeita hostname incorreto
+    falha em tls_handshake | ssl_error=1 | verify=hostname mismatch
+Validacao P-384: APROVADA
+VALIDACAO FUNCIONAL TLS - ML-DSA-65 em 10.10.0.1:4432
+  [PASS] conexao valida (CA correta)
+         versao=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 grupo=X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B | c->s=1466 B s->c=15975 B | 1.934 ms
+  [PASS] rejeita cadeia com CA nao confiavel (/home/user/pqc-benchmark/results/tls/run_20261111T003638Z/certs/ecdsa/root.pem)
+    falha em tls_handshake | ssl_error=1 | verify=unable to get local issuer certificate
+  [PASS] rejeita hostname incorreto
+    falha em tls_handshake | ssl_error=1 | verify=hostname mismatch
+Validacao ML-DSA-65: APROVADA

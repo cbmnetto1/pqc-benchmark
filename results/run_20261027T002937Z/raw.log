@@ -1,0 +1,348 @@
+Crypto Benchmark Experimental - ECDSA P-384 vs ML-DSA-65
+========================================
+run_id   : 20261027T002937Z
+amostras : 30 | janela: 10.0 s | warm-up: 200 it/op
+duracao estimada: ~40 min
+mensagem : 32 bytes (identica para ambos)
+afinidade: processo fixado no nucleo 3
+
+AMBIENTE EXPERIMENTAL
+----------------------------------------
+  timestamp_utc              2026-10-27T00:29:37Z
+  openssl_runtime            OpenSSL 3.5.5 27 Jan 2026
+  openssl_header_version     OpenSSL 3.5.5 27 Jan 2026
+  openssl_full_version       3.5.5
+  openssl_build_cflags       compiler: gcc -fPIC -pthread -m64 -Wa,--noexecstack -Wall -fzero-call-used-regs=used-gpr -Wa,--noexecstack -g -O2 -Werror=implicit-function-declaration -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/openssl-ivqAiB/openssl-3.5.5=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/openssl-ivqAiB/openssl-3.5.5=/usr/src/openssl-3.5.5-1ubuntu3.7 -DOPENSSL_USE_NODELETE -DL_ENDIAN -DOPENSSL_PIC -DOPENSSL_BUILDING_OPENSSL -DZLIB -DZSTD -DNDEBUG -Wdate-time -D_FORTIFY_SOURCE=3
+  openssl_built_on           built on: Wed Sep 30 18:46:30 2026 UTC
+  openssl_platform           platform: debian-amd64
+  compiler                   gcc 15.2.0
+  compile_flags              -O3 -DNDEBUG
+  compiled_date              Oct 24 2026 20:08:14
+  git_commit                 19cc7ca4b402c638f38e83c75054a8eb5407b5e5
+  git_dirty                  no
+  cpu_model                  Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz
+  cpu_logical_cores          4
+  cpu_affinity               3
+  cpu_freq_source            cpu3
+  cpu_governor               schedutil
+  cpu_max_freq_khz           2900000
+  intel_no_turbo             0
+  virtualized                yes
+  dmi_sys_vendor             Microsoft Corporation
+  dmi_product_name           Virtual Machine
+  mem_total                  3478996 kB
+  kernel                     Linux 7.0.0-31-generic x86_64
+  os                         Ubuntu 26.04 LTS
+----------------------------------------
+
+========================================
+ETAPA 2 - KNOWN ANSWER TESTS
+========================================
+
+KAT ECDSA P-384 SigVer
+    prompt:     kat/ecdsa_p384_sigver_prompt.json
+    resultados: kat/ecdsa_p384_sigver_expected.json
+    [tg 37 tc 253] esperado=false obtido=false OK
+    [tg 37 tc 254] esperado=false obtido=false OK
+    [tg 37 tc 255] esperado=false obtido=false OK
+    [tg 37 tc 256] esperado=true  obtido=true  OK
+    [tg 37 tc 257] esperado=false obtido=false OK
+    [tg 37 tc 258] esperado=false obtido=false OK
+    [tg 37 tc 259] esperado=false obtido=false OK
+    resumo: 7 vetores, 7 executados, 0 pulados, 0 falhas -> PASSOU
+
+KAT ML-DSA-65 SigVer
+    prompt:     kat/mldsa_65_sigver_prompt.json
+    resultados: kat/mldsa_65_sigver_expected.json
+    [tg 3 tc 31] esperado=false obtido=false OK
+    [tg 3 tc 32] esperado=false obtido=false OK
+    [tg 3 tc 33] esperado=true  obtido=true  OK
+    [tg 3 tc 34] esperado=false obtido=false OK
+    [tg 3 tc 35] esperado=false obtido=false OK
+    [tg 3 tc 36] esperado=false obtido=false OK
+    [tg 3 tc 37] esperado=false obtido=false OK
+    [tg 3 tc 38] esperado=false obtido=false OK
+    [tg 3 tc 39] esperado=false obtido=false OK
+    [tg 3 tc 40] esperado=false obtido=false OK
+    [tg 3 tc 41] esperado=false obtido=false OK
+    [tg 3 tc 42] esperado=false obtido=false OK
+    [tg 3 tc 43] esperado=true  obtido=true  OK
+    [tg 3 tc 44] esperado=true  obtido=true  OK
+    [tg 3 tc 45] esperado=false obtido=false OK
+    resumo: 15 vetores, 15 executados, 0 pulados, 0 falhas -> PASSOU
+
+========================================
+ETAPA 3 - VERIFICACAO FUNCIONAL PRELIMINAR
+========================================
+
+  [ECDSA / P-384]
+    KeyGen                                 OK
+    Sign                                   OK
+    Tamanho da assinatura                  102 bytes
+    Verify (mensagem e assinatura validas) OK
+    Verify com mensagem modificada         REJEITADA (OK)
+    Verify com assinatura modificada       REJEITADA (OK)
+    KeyGen (segundo par)                   OK
+    Verify com chave publica incorreta     REJEITADA (OK)
+
+  [ML-DSA / ML-DSA-65]
+    KeyGen                                 OK
+    Sign                                   OK
+    Tamanho da assinatura                  3309 bytes
+    Verify (mensagem e assinatura validas) OK
+    Verify com mensagem modificada         REJEITADA (OK)
+    Verify com assinatura modificada       REJEITADA (OK)
+    KeyGen (segundo par)                   OK
+    Verify com chave publica incorreta     REJEITADA (OK)
+
+========================================
+ETAPA 4 - WARM-UP (descartado)
+========================================
+  P-384: ok
+  ML-DSA-65: ok
+
+========================================
+ETAPA 5 - MEDICAO
+========================================
+  amostra   1/30 | 1a posicao | P-384     | keygen    |      61206 ops |      6120.53 ops/s
+  amostra   1/30 | 1a posicao | P-384     | sign      |      46970 ops |      4696.94 ops/s
+  amostra   1/30 | 1a posicao | P-384     | verify    |      20730 ops |      2072.92 ops/s
+  amostra   1/30 | 1a posicao | P-384     | fullcycle |      11641 ops |      1164.03 ops/s
+  amostra   1/30 | 2a posicao | ML-DSA-65 | keygen    |      50483 ops |      5048.24 ops/s
+  amostra   1/30 | 2a posicao | ML-DSA-65 | sign      |       9444 ops |       944.36 ops/s
+  amostra   1/30 | 2a posicao | ML-DSA-65 | verify    |      50857 ops |      5085.63 ops/s
+  amostra   1/30 | 2a posicao | ML-DSA-65 | fullcycle |       7046 ops |       704.58 ops/s
+  amostra   2/30 | 1a posicao | ML-DSA-65 | keygen    |      48916 ops |      4891.56 ops/s
+  amostra   2/30 | 1a posicao | ML-DSA-65 | sign      |       9652 ops |       965.20 ops/s
+  amostra   2/30 | 1a posicao | ML-DSA-65 | verify    |      50828 ops |      5082.76 ops/s
+  amostra   2/30 | 1a posicao | ML-DSA-65 | fullcycle |       6766 ops |       676.57 ops/s
+  amostra   2/30 | 2a posicao | P-384     | keygen    |      61160 ops |      6115.90 ops/s
+  amostra   2/30 | 2a posicao | P-384     | sign      |      46997 ops |      4699.62 ops/s
+  amostra   2/30 | 2a posicao | P-384     | verify    |      20683 ops |      2068.20 ops/s
+  amostra   2/30 | 2a posicao | P-384     | fullcycle |      11595 ops |      1159.48 ops/s
+  amostra   3/30 | 1a posicao | P-384     | keygen    |      61317 ops |      6131.64 ops/s
+  amostra   3/30 | 1a posicao | P-384     | sign      |      47120 ops |      4711.94 ops/s
+  amostra   3/30 | 1a posicao | P-384     | verify    |      20904 ops |      2090.32 ops/s
+  amostra   3/30 | 1a posicao | P-384     | fullcycle |      11638 ops |      1163.72 ops/s
+  amostra   3/30 | 2a posicao | ML-DSA-65 | keygen    |      50487 ops |      5048.60 ops/s
+  amostra   3/30 | 2a posicao | ML-DSA-65 | sign      |       9740 ops |       973.85 ops/s
+  amostra   3/30 | 2a posicao | ML-DSA-65 | verify    |      51026 ops |      5102.51 ops/s
+  amostra   3/30 | 2a posicao | ML-DSA-65 | fullcycle |       6726 ops |       672.52 ops/s
+  amostra   4/30 | 1a posicao | ML-DSA-65 | keygen    |      50252 ops |      5025.14 ops/s
+  amostra   4/30 | 1a posicao | ML-DSA-65 | sign      |       9781 ops |       978.08 ops/s
+  amostra   4/30 | 1a posicao | ML-DSA-65 | verify    |      50864 ops |      5086.35 ops/s
+  amostra   4/30 | 1a posicao | ML-DSA-65 | fullcycle |       7022 ops |       702.03 ops/s
+  amostra   4/30 | 2a posicao | P-384     | keygen    |      61504 ops |      6150.34 ops/s
+  amostra   4/30 | 2a posicao | P-384     | sign      |      46905 ops |      4690.43 ops/s
+  amostra   4/30 | 2a posicao | P-384     | verify    |      20820 ops |      2081.92 ops/s
+  amostra   4/30 | 2a posicao | P-384     | fullcycle |      11604 ops |      1160.33 ops/s
+  amostra   5/30 | 1a posicao | P-384     | keygen    |      61366 ops |      6136.56 ops/s
+  amostra   5/30 | 1a posicao | P-384     | sign      |      46959 ops |      4695.81 ops/s
+  amostra   5/30 | 1a posicao | P-384     | verify    |      20938 ops |      2093.76 ops/s
+  amostra   5/30 | 1a posicao | P-384     | fullcycle |      11596 ops |      1159.59 ops/s
+  amostra   5/30 | 2a posicao | ML-DSA-65 | keygen    |      50496 ops |      5049.59 ops/s
+  amostra   5/30 | 2a posicao | ML-DSA-65 | sign      |       9784 ops |       978.36 ops/s
+  amostra   5/30 | 2a posicao | ML-DSA-65 | verify    |      49757 ops |      4975.67 ops/s
+  amostra   5/30 | 2a posicao | ML-DSA-65 | fullcycle |       6971 ops |       697.07 ops/s
+  amostra   6/30 | 1a posicao | ML-DSA-65 | keygen    |      50478 ops |      5047.78 ops/s
+  amostra   6/30 | 1a posicao | ML-DSA-65 | sign      |       9633 ops |       963.19 ops/s
+  amostra   6/30 | 1a posicao | ML-DSA-65 | verify    |      51007 ops |      5100.63 ops/s
+  amostra   6/30 | 1a posicao | ML-DSA-65 | fullcycle |       7058 ops |       705.60 ops/s
+  amostra   6/30 | 2a posicao | P-384     | keygen    |      61034 ops |      6103.38 ops/s
+  amostra   6/30 | 2a posicao | P-384     | sign      |      46875 ops |      4687.45 ops/s
+  amostra   6/30 | 2a posicao | P-384     | verify    |      20918 ops |      2091.79 ops/s
+  amostra   6/30 | 2a posicao | P-384     | fullcycle |      10707 ops |      1070.65 ops/s
+  amostra   7/30 | 1a posicao | P-384     | keygen    |      59519 ops |      5951.81 ops/s
+  amostra   7/30 | 1a posicao | P-384     | sign      |      46458 ops |      4645.78 ops/s
+  amostra   7/30 | 1a posicao | P-384     | verify    |      20806 ops |      2080.53 ops/s
+  amostra   7/30 | 1a posicao | P-384     | fullcycle |      11583 ops |      1158.23 ops/s
+  amostra   7/30 | 2a posicao | ML-DSA-65 | keygen    |      50472 ops |      5047.13 ops/s
+  amostra   7/30 | 2a posicao | ML-DSA-65 | sign      |       9791 ops |       978.91 ops/s
+  amostra   7/30 | 2a posicao | ML-DSA-65 | verify    |      50817 ops |      5081.63 ops/s
+  amostra   7/30 | 2a posicao | ML-DSA-65 | fullcycle |       7004 ops |       700.32 ops/s
+  amostra   8/30 | 1a posicao | ML-DSA-65 | keygen    |      50354 ops |      5035.40 ops/s
+  amostra   8/30 | 1a posicao | ML-DSA-65 | sign      |       9603 ops |       960.28 ops/s
+  amostra   8/30 | 1a posicao | ML-DSA-65 | verify    |      50782 ops |      5078.12 ops/s
+  amostra   8/30 | 1a posicao | ML-DSA-65 | fullcycle |       7087 ops |       708.68 ops/s
+  amostra   8/30 | 2a posicao | P-384     | keygen    |      61395 ops |      6139.44 ops/s
+  amostra   8/30 | 2a posicao | P-384     | sign      |      47056 ops |      4705.52 ops/s
+  amostra   8/30 | 2a posicao | P-384     | verify    |      20912 ops |      2091.11 ops/s
+  amostra   8/30 | 2a posicao | P-384     | fullcycle |      11619 ops |      1161.87 ops/s
+  amostra   9/30 | 1a posicao | P-384     | keygen    |      61415 ops |      6141.42 ops/s
+  amostra   9/30 | 1a posicao | P-384     | sign      |      46962 ops |      4696.10 ops/s
+  amostra   9/30 | 1a posicao | P-384     | verify    |      20768 ops |      2076.77 ops/s
+  amostra   9/30 | 1a posicao | P-384     | fullcycle |      11618 ops |      1161.77 ops/s
+  amostra   9/30 | 2a posicao | ML-DSA-65 | keygen    |      49283 ops |      4928.25 ops/s
+  amostra   9/30 | 2a posicao | ML-DSA-65 | sign      |       9659 ops |       965.48 ops/s
+  amostra   9/30 | 2a posicao | ML-DSA-65 | verify    |      50827 ops |      5082.61 ops/s
+  amostra   9/30 | 2a posicao | ML-DSA-65 | fullcycle |       7018 ops |       701.77 ops/s
+  amostra  10/30 | 1a posicao | ML-DSA-65 | keygen    |      50606 ops |      5060.55 ops/s
+  amostra  10/30 | 1a posicao | ML-DSA-65 | sign      |       9521 ops |       952.10 ops/s
+  amostra  10/30 | 1a posicao | ML-DSA-65 | verify    |      50897 ops |      5089.62 ops/s
+  amostra  10/30 | 1a posicao | ML-DSA-65 | fullcycle |       6999 ops |       699.79 ops/s
+  amostra  10/30 | 2a posicao | P-384     | keygen    |      60995 ops |      6099.44 ops/s
+  amostra  10/30 | 2a posicao | P-384     | sign      |      46975 ops |      4697.44 ops/s
+  amostra  10/30 | 2a posicao | P-384     | verify    |      20882 ops |      2088.13 ops/s
+  amostra  10/30 | 2a posicao | P-384     | fullcycle |      11621 ops |      1162.08 ops/s
+  amostra  11/30 | 1a posicao | P-384     | keygen    |      59697 ops |      5969.62 ops/s
+  amostra  11/30 | 1a posicao | P-384     | sign      |      44312 ops |      4431.20 ops/s
+  amostra  11/30 | 1a posicao | P-384     | verify    |      18164 ops |      1816.39 ops/s
+  amostra  11/30 | 1a posicao | P-384     | fullcycle |      11205 ops |      1120.47 ops/s
+  amostra  11/30 | 2a posicao | ML-DSA-65 | keygen    |      50078 ops |      5007.79 ops/s
+  amostra  11/30 | 2a posicao | ML-DSA-65 | sign      |       9691 ops |       969.02 ops/s
+  amostra  11/30 | 2a posicao | ML-DSA-65 | verify    |      50524 ops |      5052.32 ops/s
+  amostra  11/30 | 2a posicao | ML-DSA-65 | fullcycle |       6997 ops |       699.60 ops/s
+  amostra  12/30 | 1a posicao | ML-DSA-65 | keygen    |      50362 ops |      5036.15 ops/s
+  amostra  12/30 | 1a posicao | ML-DSA-65 | sign      |       9595 ops |       959.35 ops/s
+  amostra  12/30 | 1a posicao | ML-DSA-65 | verify    |      50758 ops |      5075.75 ops/s
+  amostra  12/30 | 1a posicao | ML-DSA-65 | fullcycle |       7031 ops |       703.04 ops/s
+  amostra  12/30 | 2a posicao | P-384     | keygen    |      61224 ops |      6122.36 ops/s
+  amostra  12/30 | 2a posicao | P-384     | sign      |      46952 ops |      4695.13 ops/s
+  amostra  12/30 | 2a posicao | P-384     | verify    |      20890 ops |      2088.93 ops/s
+  amostra  12/30 | 2a posicao | P-384     | fullcycle |      11593 ops |      1159.29 ops/s
+  amostra  13/30 | 1a posicao | P-384     | keygen    |      61329 ops |      6132.82 ops/s
+  amostra  13/30 | 1a posicao | P-384     | sign      |      47230 ops |      4722.98 ops/s
+  amostra  13/30 | 1a posicao | P-384     | verify    |      20847 ops |      2084.64 ops/s
+  amostra  13/30 | 1a posicao | P-384     | fullcycle |      11609 ops |      1160.85 ops/s
+  amostra  13/30 | 2a posicao | ML-DSA-65 | keygen    |      50445 ops |      5044.43 ops/s
+  amostra  13/30 | 2a posicao | ML-DSA-65 | sign      |       9679 ops |       967.79 ops/s
+  amostra  13/30 | 2a posicao | ML-DSA-65 | verify    |      50976 ops |      5097.58 ops/s
+  amostra  13/30 | 2a posicao | ML-DSA-65 | fullcycle |       6958 ops |       695.76 ops/s
+  amostra  14/30 | 1a posicao | ML-DSA-65 | keygen    |      50441 ops |      5044.07 ops/s
+  amostra  14/30 | 1a posicao | ML-DSA-65 | sign      |       9750 ops |       974.94 ops/s
+  amostra  14/30 | 1a posicao | ML-DSA-65 | verify    |      51056 ops |      5105.51 ops/s
+  amostra  14/30 | 1a posicao | ML-DSA-65 | fullcycle |       7074 ops |       707.37 ops/s
+  amostra  14/30 | 2a posicao | P-384     | keygen    |      61302 ops |      6130.17 ops/s
+  amostra  14/30 | 2a posicao | P-384     | sign      |      46877 ops |      4687.66 ops/s
+  amostra  14/30 | 2a posicao | P-384     | verify    |      20918 ops |      2091.79 ops/s
+  amostra  14/30 | 2a posicao | P-384     | fullcycle |      11631 ops |      1163.05 ops/s
+  amostra  15/30 | 1a posicao | P-384     | keygen    |      61363 ops |      6136.29 ops/s
+  amostra  15/30 | 1a posicao | P-384     | sign      |      47009 ops |      4700.82 ops/s
+  amostra  15/30 | 1a posicao | P-384     | verify    |      20873 ops |      2087.26 ops/s
+  amostra  15/30 | 1a posicao | P-384     | fullcycle |      11630 ops |      1162.92 ops/s
+  amostra  15/30 | 2a posicao | ML-DSA-65 | keygen    |      50511 ops |      5051.09 ops/s
+  amostra  15/30 | 2a posicao | ML-DSA-65 | sign      |       9766 ops |       976.59 ops/s
+  amostra  15/30 | 2a posicao | ML-DSA-65 | verify    |      50789 ops |      5078.86 ops/s
+  amostra  15/30 | 2a posicao | ML-DSA-65 | fullcycle |       6977 ops |       697.69 ops/s
+  amostra  16/30 | 1a posicao | ML-DSA-65 | keygen    |      50548 ops |      5054.76 ops/s
+  amostra  16/30 | 1a posicao | ML-DSA-65 | sign      |       9585 ops |       958.48 ops/s
+  amostra  16/30 | 1a posicao | ML-DSA-65 | verify    |      50627 ops |      5062.65 ops/s
+  amostra  16/30 | 1a posicao | ML-DSA-65 | fullcycle |       6988 ops |       698.71 ops/s
+  amostra  16/30 | 2a posicao | P-384     | keygen    |      61255 ops |      6125.42 ops/s
+  amostra  16/30 | 2a posicao | P-384     | sign      |      47035 ops |      4703.49 ops/s
+  amostra  16/30 | 2a posicao | P-384     | verify    |      20890 ops |      2089.00 ops/s
+  amostra  16/30 | 2a posicao | P-384     | fullcycle |      11600 ops |      1159.98 ops/s
+  amostra  17/30 | 1a posicao | P-384     | keygen    |      61321 ops |      6132.04 ops/s
+  amostra  17/30 | 1a posicao | P-384     | sign      |      46885 ops |      4688.42 ops/s
+  amostra  17/30 | 1a posicao | P-384     | verify    |      20871 ops |      2087.09 ops/s
+  amostra  17/30 | 1a posicao | P-384     | fullcycle |      11597 ops |      1159.62 ops/s
+  amostra  17/30 | 2a posicao | ML-DSA-65 | keygen    |      50388 ops |      5038.76 ops/s
+  amostra  17/30 | 2a posicao | ML-DSA-65 | sign      |       9604 ops |       960.40 ops/s
+  amostra  17/30 | 2a posicao | ML-DSA-65 | verify    |      50736 ops |      5073.51 ops/s
+  amostra  17/30 | 2a posicao | ML-DSA-65 | fullcycle |       7037 ops |       703.66 ops/s
+  amostra  18/30 | 1a posicao | ML-DSA-65 | keygen    |      50508 ops |      5050.71 ops/s
+  amostra  18/30 | 1a posicao | ML-DSA-65 | sign      |       9672 ops |       967.16 ops/s
+  amostra  18/30 | 1a posicao | ML-DSA-65 | verify    |      50934 ops |      5093.32 ops/s
+  amostra  18/30 | 1a posicao | ML-DSA-65 | fullcycle |       7048 ops |       704.77 ops/s
+  amostra  18/30 | 2a posicao | P-384     | keygen    |      61075 ops |      6107.45 ops/s
+  amostra  18/30 | 2a posicao | P-384     | sign      |      47106 ops |      4710.51 ops/s
+  amostra  18/30 | 2a posicao | P-384     | verify    |      20893 ops |      2089.29 ops/s
+  amostra  18/30 | 2a posicao | P-384     | fullcycle |      11546 ops |      1154.53 ops/s
+  amostra  19/30 | 1a posicao | P-384     | keygen    |      61510 ops |      6150.94 ops/s
+  amostra  19/30 | 1a posicao | P-384     | sign      |      46956 ops |      4695.56 ops/s
+  amostra  19/30 | 1a posicao | P-384     | verify    |      20544 ops |      2054.34 ops/s
+  amostra  19/30 | 1a posicao | P-384     | fullcycle |      11589 ops |      1158.85 ops/s
+  amostra  19/30 | 2a posicao | ML-DSA-65 | keygen    |      50504 ops |      5050.37 ops/s
+  amostra  19/30 | 2a posicao | ML-DSA-65 | sign      |       9609 ops |       960.90 ops/s
+  amostra  19/30 | 2a posicao | ML-DSA-65 | verify    |      50800 ops |      5080.00 ops/s
+  amostra  19/30 | 2a posicao | ML-DSA-65 | fullcycle |       7080 ops |       707.94 ops/s
+  amostra  20/30 | 1a posicao | ML-DSA-65 | keygen    |      50520 ops |      5051.94 ops/s
+  amostra  20/30 | 1a posicao | ML-DSA-65 | sign      |       9643 ops |       964.03 ops/s
+  amostra  20/30 | 1a posicao | ML-DSA-65 | verify    |      50853 ops |      5085.29 ops/s
+  amostra  20/30 | 1a posicao | ML-DSA-65 | fullcycle |       6994 ops |       699.36 ops/s
+  amostra  20/30 | 2a posicao | P-384     | keygen    |      61440 ops |      6143.99 ops/s
+  amostra  20/30 | 2a posicao | P-384     | sign      |      47112 ops |      4711.15 ops/s
+  amostra  20/30 | 2a posicao | P-384     | verify    |      20799 ops |      2079.89 ops/s
+  amostra  20/30 | 2a posicao | P-384     | fullcycle |      11545 ops |      1154.46 ops/s
+  amostra  21/30 | 1a posicao | P-384     | keygen    |      61250 ops |      6124.98 ops/s
+  amostra  21/30 | 1a posicao | P-384     | sign      |      46986 ops |      4698.57 ops/s
+  amostra  21/30 | 1a posicao | P-384     | verify    |      20883 ops |      2088.25 ops/s
+  amostra  21/30 | 1a posicao | P-384     | fullcycle |      11587 ops |      1158.60 ops/s
+  amostra  21/30 | 2a posicao | ML-DSA-65 | keygen    |      50448 ops |      5044.79 ops/s
+  amostra  21/30 | 2a posicao | ML-DSA-65 | sign      |       9640 ops |       963.93 ops/s
+  amostra  21/30 | 2a posicao | ML-DSA-65 | verify    |      50818 ops |      5081.79 ops/s
+  amostra  21/30 | 2a posicao | ML-DSA-65 | fullcycle |       6998 ops |       699.66 ops/s
+  amostra  22/30 | 1a posicao | ML-DSA-65 | keygen    |      50478 ops |      5047.77 ops/s
+  amostra  22/30 | 1a posicao | ML-DSA-65 | sign      |       9575 ops |       957.32 ops/s
+  amostra  22/30 | 1a posicao | ML-DSA-65 | verify    |      50441 ops |      5044.00 ops/s
+  amostra  22/30 | 1a posicao | ML-DSA-65 | fullcycle |       6959 ops |       695.88 ops/s
+  amostra  22/30 | 2a posicao | P-384     | keygen    |      61393 ops |      6139.23 ops/s
+  amostra  22/30 | 2a posicao | P-384     | sign      |      46856 ops |      4685.54 ops/s
+  amostra  22/30 | 2a posicao | P-384     | verify    |      20811 ops |      2081.06 ops/s
+  amostra  22/30 | 2a posicao | P-384     | fullcycle |      11557 ops |      1155.67 ops/s
+  amostra  23/30 | 1a posicao | P-384     | keygen    |      61145 ops |      6114.47 ops/s
+  amostra  23/30 | 1a posicao | P-384     | sign      |      46848 ops |      4684.76 ops/s
+  amostra  23/30 | 1a posicao | P-384     | verify    |      20863 ops |      2086.24 ops/s
+  amostra  23/30 | 1a posicao | P-384     | fullcycle |      11584 ops |      1158.39 ops/s
+  amostra  23/30 | 2a posicao | ML-DSA-65 | keygen    |      50323 ops |      5032.24 ops/s
+  amostra  23/30 | 2a posicao | ML-DSA-65 | sign      |       9740 ops |       973.96 ops/s
+  amostra  23/30 | 2a posicao | ML-DSA-65 | verify    |      50465 ops |      5046.41 ops/s
+  amostra  23/30 | 2a posicao | ML-DSA-65 | fullcycle |       7031 ops |       703.07 ops/s
+  amostra  24/30 | 1a posicao | ML-DSA-65 | keygen    |      50535 ops |      5053.46 ops/s
+  amostra  24/30 | 1a posicao | ML-DSA-65 | sign      |       9627 ops |       962.62 ops/s
+  amostra  24/30 | 1a posicao | ML-DSA-65 | verify    |      50926 ops |      5092.52 ops/s
+  amostra  24/30 | 1a posicao | ML-DSA-65 | fullcycle |       6981 ops |       697.80 ops/s
+  amostra  24/30 | 2a posicao | P-384     | keygen    |      61262 ops |      6126.16 ops/s
+  amostra  24/30 | 2a posicao | P-384     | sign      |      47026 ops |      4702.60 ops/s
+  amostra  24/30 | 2a posicao | P-384     | verify    |      20875 ops |      2087.47 ops/s
+  amostra  24/30 | 2a posicao | P-384     | fullcycle |      11613 ops |      1161.30 ops/s
+  amostra  25/30 | 1a posicao | P-384     | keygen    |      61339 ops |      6133.83 ops/s
+  amostra  25/30 | 1a posicao | P-384     | sign      |      46965 ops |      4696.42 ops/s
+  amostra  25/30 | 1a posicao | P-384     | verify    |      20918 ops |      2091.72 ops/s
+  amostra  25/30 | 1a posicao | P-384     | fullcycle |      11593 ops |      1159.20 ops/s
+  amostra  25/30 | 2a posicao | ML-DSA-65 | keygen    |      50368 ops |      5036.77 ops/s
+  amostra  25/30 | 2a posicao | ML-DSA-65 | sign      |       9778 ops |       977.76 ops/s
+  amostra  25/30 | 2a posicao | ML-DSA-65 | verify    |      50740 ops |      5073.93 ops/s
+  amostra  25/30 | 2a posicao | ML-DSA-65 | fullcycle |       7016 ops |       701.54 ops/s
+  amostra  26/30 | 1a posicao | ML-DSA-65 | keygen    |      50520 ops |      5051.99 ops/s
+  amostra  26/30 | 1a posicao | ML-DSA-65 | sign      |       9818 ops |       981.49 ops/s
+  amostra  26/30 | 1a posicao | ML-DSA-65 | verify    |      50995 ops |      5099.41 ops/s
+  amostra  26/30 | 1a posicao | ML-DSA-65 | fullcycle |       7031 ops |       703.05 ops/s
+  amostra  26/30 | 2a posicao | P-384     | keygen    |      61387 ops |      6138.67 ops/s
+  amostra  26/30 | 2a posicao | P-384     | sign      |      47097 ops |      4709.63 ops/s
+  amostra  26/30 | 2a posicao | P-384     | verify    |      20939 ops |      2093.82 ops/s
+  amostra  26/30 | 2a posicao | P-384     | fullcycle |      11627 ops |      1162.70 ops/s
+  amostra  27/30 | 1a posicao | P-384     | keygen    |      61504 ops |      6150.33 ops/s
+  amostra  27/30 | 1a posicao | P-384     | sign      |      47058 ops |      4705.77 ops/s
+  amostra  27/30 | 1a posicao | P-384     | verify    |      20939 ops |      2093.83 ops/s
+  amostra  27/30 | 1a posicao | P-384     | fullcycle |      11624 ops |      1162.34 ops/s
+  amostra  27/30 | 2a posicao | ML-DSA-65 | keygen    |      50573 ops |      5057.28 ops/s
+  amostra  27/30 | 2a posicao | ML-DSA-65 | sign      |       9660 ops |       965.80 ops/s
+  amostra  27/30 | 2a posicao | ML-DSA-65 | verify    |      50647 ops |      5064.69 ops/s
+  amostra  27/30 | 2a posicao | ML-DSA-65 | fullcycle |       6999 ops |       699.88 ops/s
+  amostra  28/30 | 1a posicao | ML-DSA-65 | keygen    |      50292 ops |      5029.16 ops/s
+  amostra  28/30 | 1a posicao | ML-DSA-65 | sign      |       9819 ops |       981.77 ops/s
+  amostra  28/30 | 1a posicao | ML-DSA-65 | verify    |      50687 ops |      5068.63 ops/s
+  amostra  28/30 | 1a posicao | ML-DSA-65 | fullcycle |       7009 ops |       700.77 ops/s
+  amostra  28/30 | 2a posicao | P-384     | keygen    |      61198 ops |      6119.75 ops/s
+  amostra  28/30 | 2a posicao | P-384     | sign      |      46886 ops |      4688.52 ops/s
+  amostra  28/30 | 2a posicao | P-384     | verify    |      20872 ops |      2087.15 ops/s
+  amostra  28/30 | 2a posicao | P-384     | fullcycle |      11613 ops |      1161.23 ops/s
+  amostra  29/30 | 1a posicao | P-384     | keygen    |      61219 ops |      6121.84 ops/s
+  amostra  29/30 | 1a posicao | P-384     | sign      |      46913 ops |      4691.22 ops/s
+  amostra  29/30 | 1a posicao | P-384     | verify    |      20814 ops |      2081.31 ops/s
+  amostra  29/30 | 1a posicao | P-384     | fullcycle |      11623 ops |      1162.22 ops/s
+  amostra  29/30 | 2a posicao | ML-DSA-65 | keygen    |      50532 ops |      5053.15 ops/s
+  amostra  29/30 | 2a posicao | ML-DSA-65 | sign      |       9689 ops |       968.90 ops/s
+  amostra  29/30 | 2a posicao | ML-DSA-65 | verify    |      50920 ops |      5092.00 ops/s
+  amostra  29/30 | 2a posicao | ML-DSA-65 | fullcycle |       7062 ops |       706.18 ops/s
+  amostra  30/30 | 1a posicao | ML-DSA-65 | keygen    |      50500 ops |      5049.97 ops/s
+  amostra  30/30 | 1a posicao | ML-DSA-65 | sign      |       9634 ops |       963.13 ops/s
+  amostra  30/30 | 1a posicao | ML-DSA-65 | verify    |      50918 ops |      5091.76 ops/s
+  amostra  30/30 | 1a posicao | ML-DSA-65 | fullcycle |       6944 ops |       694.34 ops/s
+  amostra  30/30 | 2a posicao | P-384     | keygen    |      61417 ops |      6141.66 ops/s
+  amostra  30/30 | 2a posicao | P-384     | sign      |      45326 ops |      4532.56 ops/s
+  amostra  30/30 | 2a posicao | P-384     | verify    |      20660 ops |      2065.95 ops/s
+  amostra  30/30 | 2a posicao | P-384     | fullcycle |      11657 ops |      1165.62 ops/s
+
+Concluido. Resultados em: results/run_20261027T002937Z

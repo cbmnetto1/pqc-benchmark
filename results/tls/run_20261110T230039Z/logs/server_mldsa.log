@@ -1,0 +1,7 @@
+SERVIDOR TLS 1.3 - ML-DSA-65
+cadeia: /home/user/pqc-benchmark/results/tls/run_20261110T230039Z/certs/mldsa/chain.pem | chave: /home/user/pqc-benchmark/results/tls/run_20261110T230039Z/certs/mldsa/leaf.key
+escuta: 0.0.0.0:4432 | workers: 1024 | grupos: X25519MLKEM768 | sigalgs: mldsa65
+afinidade: nucleos 3 (1)
+cadeia carregada: 2 certificados, 11273 bytes DER
+READY algo=mldsa port=4432 workers=1024 pid=2711
+STOP sinal=15 handshakes_ok=164801 handshakes_falhos=98

@@ -1,0 +1,89 @@
+run_id=20261111T003638Z
+topology=network namespaces na mesma VM (pqc-srv <-veth-> pqc-cli)
+server_ip=10.10.0.1 client_ip=10.10.0.2 sni=pqc-server.test
+ports=ecdsa:4431 mldsa:4432
+cpus_total=4
+server_cpus=3 server_workers=1024
+client_cpus_throughput=1-2 client_cpu_latency=1
+tls=TLSv1.3 groups=X25519MLKEM768 ciphersuite=TLS_AES_256_GCM_SHA384 session_resumption=off
+chain_sent=leaf+intermediate (raiz no trust store do cliente)
+latency_samples=10 latency_conns=100 latency_warmup=10
+throughput_samples=10 throughput_window_s=10 throughput_warmup_s=3
+throughput_client_chain_verify=0 (CertificateVerify sempre verificado)
+profiles=lan wan lossy
+profile_lan: delay 0.5ms rate 1gbit
+concurrency_lan=64
+profile_wan: delay 40ms rate 100mbit
+concurrency_wan=384
+profile_lossy: delay 75ms loss 1% rate 10mbit
+concurrency_lossy=256
+kernel=7.0.0-38-generic
+
+### namespace pqc-srv / veth-srv
+veth-srv@if7     UP             10.10.0.1/24 fe80::d0a3:d7ff:fe84:a943/64 
+mtu 1500
+qdisc:
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+offloads:
+tcp-segmentation-offload: off
+generic-segmentation-offload: off
+generic-receive-offload: off
+sysctl:
+  net.ipv4.tcp_no_metrics_save = 1
+  net.core.somaxconn = 8192
+  net.ipv4.tcp_max_syn_backlog = 8192
+  net.ipv4.ip_local_port_range = 32768 60999
+  net.ipv4.tcp_tw_reuse = 2
+  net.ipv4.tcp_congestion_control = cubic
+  net.ipv4.tcp_slow_start_after_idle = 1
+rotas (initcwnd padrao do kernel = 10 segmentos se nao listado):
+10.10.0.0/24 dev veth-srv proto kernel scope link src 10.10.0.1 
+
+### namespace pqc-cli / veth-cli
+veth-cli@if8     UP             10.10.0.2/24 fe80::3c3f:d5ff:fe54:3795/64 
+mtu 1500
+qdisc:
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+offloads:
+tcp-segmentation-offload: off
+generic-segmentation-offload: off
+generic-receive-offload: off
+sysctl:
+  net.ipv4.tcp_no_metrics_save = 1
+  net.core.somaxconn = 8192
+  net.ipv4.tcp_max_syn_backlog = 8192
+  net.ipv4.ip_local_port_range = 1024 65535
+  net.ipv4.tcp_tw_reuse = 1
+  net.ipv4.tcp_congestion_control = cubic
+  net.ipv4.tcp_slow_start_after_idle = 1
+rotas (initcwnd padrao do kernel = 10 segmentos se nao listado):
+10.10.0.0/24 dev veth-cli proto kernel scope link src 10.10.0.2 
+
+### estatisticas netem ao final do perfil lan
+qdisc netem 800d: root refcnt 5 limit 100000 delay 500us rate 1Gbit seed 14950126254900197205
+ Sent 1853282907 bytes 1870453 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 800e: root refcnt 5 limit 100000 delay 500us rate 1Gbit seed 12902670902841482922
+ Sent 572525498 bytes 2782044 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+
+### estatisticas netem ao final do perfil wan
+qdisc netem 800f: root refcnt 5 limit 100000 delay 40ms rate 100Mbit seed 986449696403349795
+ Sent 1871587391 bytes 2014928 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 8448b 128p requeues 0
+qdisc netem 8010: root refcnt 5 limit 100000 delay 40ms rate 100Mbit seed 3265404115526278927
+ Sent 621654792 bytes 3127908 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 25212b 322p requeues 0
+
+### estatisticas netem ao final do perfil lossy
+qdisc netem 8011: root refcnt 5 limit 100000 delay 75ms loss 1% rate 10Mbit seed 2201028442696488638
+ Sent 351415873 bytes 462022 pkt (dropped 3679, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 8012: root refcnt 5 limit 100000 delay 75ms loss 1% rate 10Mbit seed 978439584960306740
+ Sent 169487816 bytes 721577 pkt (dropped 7351, overlimits 0 requeues 0) 
+ backlog 368b 4p requeues 0
+

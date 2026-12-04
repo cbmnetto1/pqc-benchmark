@@ -1,0 +1,606 @@
+========================================
+ETAPA 2 - TLS 1.3 EM REDE EMULADA
+run_id: 20261111T003638Z | resultados: /home/user/pqc-benchmark/results/tls/run_20261111T003638Z
+perfis: lan wan lossy
+latencia: 10 amostras x 100 conexoes (+10 warm-up)
+throughput: 10 amostras x 10s (+3s warm-up)
+========================================
+namespaces pqc-srv (10.10.0.1) <-> pqc-cli (10.10.0.2) prontos
+
+--- known answer tests ---
+KNOWN ANSWER TESTS (mesmos vetores da etapa 1)
+========================================
+
+KAT ECDSA P-384 SigVer
+    prompt:     /home/user/pqc-benchmark/kat/ecdsa_p384_sigver_prompt.json
+    resultados: /home/user/pqc-benchmark/kat/ecdsa_p384_sigver_expected.json
+    [tg 37 tc 253] esperado=false obtido=false OK
+    [tg 37 tc 254] esperado=false obtido=false OK
+    [tg 37 tc 255] esperado=false obtido=false OK
+    [tg 37 tc 256] esperado=true  obtido=true  OK
+    [tg 37 tc 257] esperado=false obtido=false OK
+    [tg 37 tc 258] esperado=false obtido=false OK
+    [tg 37 tc 259] esperado=false obtido=false OK
+    resumo: 7 vetores, 7 executados, 0 pulados, 0 falhas -> PASSOU
+
+KAT ML-DSA-65 SigVer
+    prompt:     /home/user/pqc-benchmark/kat/mldsa_65_sigver_prompt.json
+    resultados: /home/user/pqc-benchmark/kat/mldsa_65_sigver_expected.json
+    [tg 3 tc 31] esperado=false obtido=false OK
+    [tg 3 tc 32] esperado=false obtido=false OK
+    [tg 3 tc 33] esperado=true  obtido=true  OK
+    [tg 3 tc 34] esperado=false obtido=false OK
+    [tg 3 tc 35] esperado=false obtido=false OK
+    [tg 3 tc 36] esperado=false obtido=false OK
+    [tg 3 tc 37] esperado=false obtido=false OK
+    [tg 3 tc 38] esperado=false obtido=false OK
+    [tg 3 tc 39] esperado=false obtido=false OK
+    [tg 3 tc 40] esperado=false obtido=false OK
+    [tg 3 tc 41] esperado=false obtido=false OK
+    [tg 3 tc 42] esperado=false obtido=false OK
+    [tg 3 tc 43] esperado=true  obtido=true  OK
+    [tg 3 tc 44] esperado=true  obtido=true  OK
+    [tg 3 tc 45] esperado=false obtido=false OK
+    resumo: 15 vetores, 15 executados, 0 pulados, 0 falhas -> PASSOU
+
+KAT ECDSA=PASS | ML-DSA=PASS
+
+--- caracterizacao X.509 ---
+CARACTERIZACAO X.509
+========================================
+destino: /home/user/pqc-benchmark/results/tls/run_20261111T003638Z/certs | repeticoes: 1000 | SAN: DNS:pqc-server.test,IP:10.10.0.1
+afinidade: nucleos 3 (1)
+
+--- P-384 ---
+  P-384     root         DER    501 B | pk    97 B | SPKI   120 B | assinatura   103 B (ecdsa-with-SHA384)
+  P-384     intermediate DER    544 B | pk    97 B | SPKI   120 B | assinatura   102 B (ecdsa-with-SHA384)
+  P-384     leaf         DER    587 B | pk    97 B | SPKI   120 B | assinatura   102 B (ecdsa-with-SHA384)
+  P-384     cadeia enviada (folha+intermediaria): 1131 B | completa: 1632 B
+  P-384     issue_leaf             mediana     333.67 us | media     338.75 us | p95     375.59 us
+  P-384     parse_leaf             mediana      35.50 us | media      39.01 us | p95      55.60 us
+  P-384     parse_chain            mediana      74.29 us | media      77.02 us | p95     100.79 us
+  P-384     verify_leaf_signature  mediana     479.81 us | media     486.62 us | p95     522.25 us
+  P-384     verify_chain           mediana     971.97 us | media     978.68 us | p95    1051.55 us
+
+--- ML-DSA-65 ---
+  ML-DSA-65 root         DER   5573 B | pk  1952 B | SPKI  1974 B | assinatura  3309 B (ML-DSA-65)
+  ML-DSA-65 intermediate DER   5617 B | pk  1952 B | SPKI  1974 B | assinatura  3309 B (ML-DSA-65)
+  ML-DSA-65 leaf         DER   5656 B | pk  1952 B | SPKI  1974 B | assinatura  3309 B (ML-DSA-65)
+  ML-DSA-65 cadeia enviada (folha+intermediaria): 11273 B | completa: 16846 B
+  ML-DSA-65 issue_leaf             mediana     930.97 us | media    1121.81 us | p95    2561.64 us
+  ML-DSA-65 parse_leaf             mediana      30.40 us | media      32.96 us | p95      46.60 us
+  ML-DSA-65 parse_chain            mediana      63.59 us | media      66.17 us | p95      83.71 us
+  ML-DSA-65 verify_leaf_signature  mediana     207.78 us | media     210.97 us | p95     234.43 us
+  ML-DSA-65 verify_chain           mediana     411.12 us | media     417.03 us | p95     462.96 us
+
+Certificados e caracterizacao em: /home/user/pqc-benchmark/results/tls/run_20261111T003638Z/certs
+
+--- servidores ---
+servidor ecdsa pronto (pid 35317, porta 4431, nucleo(s) 3)
+servidor mldsa pronto (pid 36350, porta 4432, nucleo(s) 3)
+
+--- validacao funcional (sem emulacao) ---
+perfil none aplicado: sem emulacao (em cada sentido)
+VALIDACAO FUNCIONAL TLS - P-384 em 10.10.0.1:4431
+  [PASS] conexao valida (CA correta)
+         versao=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 grupo=X25519MLKEM768 folha=EC cadeia=2 certs/1131 B | c->s=1466 B s->c=2628 B | 4.057 ms
+  [PASS] rejeita cadeia com CA nao confiavel (/home/user/pqc-benchmark/results/tls/run_20261111T003638Z/certs/mldsa/root.pem)
+    falha em tls_handshake | ssl_error=1 | verify=unable to get local issuer certificate
+  [PASS] rejeita hostname incorreto
+    falha em tls_handshake | ssl_error=1 | verify=hostname mismatch
+Validacao P-384: APROVADA
+VALIDACAO FUNCIONAL TLS - ML-DSA-65 em 10.10.0.1:4432
+  [PASS] conexao valida (CA correta)
+         versao=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 grupo=X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B | c->s=1466 B s->c=15975 B | 1.934 ms
+  [PASS] rejeita cadeia com CA nao confiavel (/home/user/pqc-benchmark/results/tls/run_20261111T003638Z/certs/ecdsa/root.pem)
+    falha em tls_handshake | ssl_error=1 | verify=unable to get local issuer certificate
+  [PASS] rejeita hostname incorreto
+    falha em tls_handshake | ssl_error=1 | verify=hostname mismatch
+Validacao ML-DSA-65: APROVADA
+
+========================================
+PERFIL lan
+========================================
+perfil lan aplicado: delay 0.5ms rate 1gbit (em cada sentido)
+--- experimento 1: latencia ---
+[lat] lan amostra 1/10 posicao 1 ecdsa
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.611 | p95 5.904 | p99 5.949 | min 4.786 | max 6.030
+    tls   ms: mediana 4.245 | p95 4.494 | p99 4.529
+[lat] lan amostra 1/10 posicao 2 mldsa
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.810 | p95 6.432 | p99 7.182 | min 3.917 | max 7.378
+    tls   ms: mediana 3.420 | p95 5.117 | p99 5.912
+[lat] lan amostra 2/10 posicao 1 mldsa
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.853 | p95 6.510 | p99 7.408 | min 3.983 | max 7.591
+    tls   ms: mediana 3.470 | p95 5.309 | p99 5.967
+[lat] lan amostra 2/10 posicao 2 ecdsa
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.610 | p95 5.902 | p99 6.029 | min 4.733 | max 6.270
+    tls   ms: mediana 4.276 | p95 4.472 | p99 4.648
+[lat] lan amostra 3/10 posicao 1 ecdsa
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.617 | p95 5.875 | p99 6.077 | min 4.801 | max 6.195
+    tls   ms: mediana 4.275 | p95 4.449 | p99 4.581
+[lat] lan amostra 3/10 posicao 2 mldsa
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.728 | p95 6.224 | p99 6.722 | min 4.013 | max 9.722
+    tls   ms: mediana 3.319 | p95 4.878 | p99 5.302
+[lat] lan amostra 4/10 posicao 1 mldsa
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.693 | p95 6.056 | p99 7.023 | min 4.008 | max 9.202
+    tls   ms: mediana 3.383 | p95 4.619 | p99 5.904
+[lat] lan amostra 4/10 posicao 2 ecdsa
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.532 | p95 5.853 | p99 5.904 | min 4.805 | max 5.997
+    tls   ms: mediana 4.164 | p95 4.416 | p99 4.471
+[lat] lan amostra 5/10 posicao 1 ecdsa
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.619 | p95 5.875 | p99 5.963 | min 4.753 | max 5.995
+    tls   ms: mediana 4.270 | p95 4.464 | p99 4.521
+[lat] lan amostra 5/10 posicao 2 mldsa
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.758 | p95 6.179 | p99 6.660 | min 3.977 | max 8.308
+    tls   ms: mediana 3.437 | p95 4.767 | p99 5.474
+[lat] lan amostra 6/10 posicao 1 mldsa
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.601 | p95 5.831 | p99 6.660 | min 3.989 | max 9.060
+    tls   ms: mediana 3.233 | p95 4.496 | p99 5.288
+[lat] lan amostra 6/10 posicao 2 ecdsa
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.663 | p95 5.884 | p99 5.956 | min 4.885 | max 6.130
+    tls   ms: mediana 4.300 | p95 4.474 | p99 4.524
+[lat] lan amostra 7/10 posicao 1 ecdsa
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.633 | p95 5.925 | p99 5.988 | min 4.720 | max 6.005
+    tls   ms: mediana 4.286 | p95 4.487 | p99 4.537
+[lat] lan amostra 7/10 posicao 2 mldsa
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.742 | p95 6.665 | p99 7.627 | min 4.043 | max 7.851
+    tls   ms: mediana 3.417 | p95 5.359 | p99 6.313
+[lat] lan amostra 8/10 posicao 1 mldsa
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.780 | p95 6.319 | p99 7.286 | min 3.955 | max 7.349
+    tls   ms: mediana 3.433 | p95 4.851 | p99 6.006
+[lat] lan amostra 8/10 posicao 2 ecdsa
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.648 | p95 5.921 | p99 5.971 | min 4.753 | max 5.979
+    tls   ms: mediana 4.292 | p95 4.477 | p99 4.551
+[lat] lan amostra 9/10 posicao 1 ecdsa
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.657 | p95 5.909 | p99 6.016 | min 4.853 | max 6.179
+    tls   ms: mediana 4.308 | p95 4.453 | p99 4.507
+[lat] lan amostra 9/10 posicao 2 mldsa
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.816 | p95 6.759 | p99 8.383 | min 4.008 | max 10.952
+    tls   ms: mediana 3.406 | p95 5.279 | p99 7.120
+[lat] lan amostra 10/10 posicao 1 mldsa
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.697 | p95 6.094 | p99 7.321 | min 3.908 | max 7.778
+    tls   ms: mediana 3.405 | p95 4.649 | p99 5.868
+[lat] lan amostra 10/10 posicao 2 ecdsa
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.586 | p95 5.854 | p99 5.956 | min 4.729 | max 5.958
+    tls   ms: mediana 4.235 | p95 4.417 | p99 4.543
+--- experimento 2: throughput (concorrencia 64) ---
+[tp] lan amostra 1/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 13754 handshakes em 10.025 s = 1372.02 hs/s | erros 0 | latencia media sob carga 46.531 ms
+    CPU cliente: 88.4% de 2 nucleo(s) | CPU servidor: 0.884 nucleo(s)
+[tp] lan amostra 1/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5918 handshakes em 10.000 s = 591.79 hs/s | erros 0 | latencia media sob carga 108.491 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.992 nucleo(s)
+[tp] lan amostra 2/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5944 handshakes em 10.000 s = 594.39 hs/s | erros 0 | latencia media sob carga 107.598 ms
+    CPU cliente: 23.4% de 2 nucleo(s) | CPU servidor: 0.993 nucleo(s)
+[tp] lan amostra 2/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 13788 handshakes em 10.000 s = 1378.75 hs/s | erros 0 | latencia media sob carga 46.481 ms
+    CPU cliente: 85.9% de 2 nucleo(s) | CPU servidor: 0.902 nucleo(s)
+[tp] lan amostra 3/10 posicao 1 ecdsa
+  lan/P-384: 12983 handshakes em 10.000 s = 1298.29 hs/s | erros 0 | latencia media sob carga 49.072 ms
+    CPU cliente: 91.6% de 2 nucleo(s) | CPU servidor: 0.833 nucleo(s)
+    AVISO: cliente acima de 90% de CPU - o resultado pode estar limitado pelo cliente, nao pelo servidor
+[tp] lan amostra 3/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5919 handshakes em 10.000 s = 591.89 hs/s | erros 0 | latencia media sob carga 108.020 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.993 nucleo(s)
+[tp] lan amostra 4/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5898 handshakes em 10.000 s = 589.79 hs/s | erros 0 | latencia media sob carga 108.188 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.993 nucleo(s)
+[tp] lan amostra 4/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 13686 handshakes em 10.000 s = 1368.59 hs/s | erros 0 | latencia media sob carga 46.265 ms
+    CPU cliente: 88.4% de 2 nucleo(s) | CPU servidor: 0.882 nucleo(s)
+[tp] lan amostra 5/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 15275 handshakes em 10.000 s = 1527.48 hs/s | erros 0 | latencia media sob carga 41.914 ms
+    CPU cliente: 80.4% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+[tp] lan amostra 5/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5881 handshakes em 10.000 s = 588.10 hs/s | erros 0 | latencia media sob carga 108.754 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.992 nucleo(s)
+[tp] lan amostra 6/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5909 handshakes em 10.000 s = 590.90 hs/s | erros 0 | latencia media sob carga 108.142 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.992 nucleo(s)
+[tp] lan amostra 6/10 posicao 2 ecdsa
+  lan/P-384: 12067 handshakes em 10.001 s = 1206.56 hs/s | erros 0 | latencia media sob carga 52.788 ms
+    CPU cliente: 96.1% de 2 nucleo(s) | CPU servidor: 0.769 nucleo(s)
+    AVISO: cliente acima de 90% de CPU - o resultado pode estar limitado pelo cliente, nao pelo servidor
+[tp] lan amostra 7/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 15335 handshakes em 10.000 s = 1533.49 hs/s | erros 0 | latencia media sob carga 41.004 ms
+    CPU cliente: 81.1% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+[tp] lan amostra 7/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5915 handshakes em 10.000 s = 591.50 hs/s | erros 0 | latencia media sob carga 108.159 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.993 nucleo(s)
+[tp] lan amostra 8/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5909 handshakes em 10.000 s = 590.89 hs/s | erros 0 | latencia media sob carga 108.417 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.992 nucleo(s)
+[tp] lan amostra 8/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 15395 handshakes em 10.000 s = 1539.49 hs/s | erros 0 | latencia media sob carga 41.286 ms
+    CPU cliente: 81.6% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+[tp] lan amostra 9/10 posicao 1 ecdsa
+  lan/P-384: 11922 handshakes em 10.000 s = 1192.20 hs/s | erros 0 | latencia media sob carga 52.509 ms
+    CPU cliente: 96.1% de 2 nucleo(s) | CPU servidor: 0.762 nucleo(s)
+    AVISO: cliente acima de 90% de CPU - o resultado pode estar limitado pelo cliente, nao pelo servidor
+[tp] lan amostra 9/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5807 handshakes em 10.000 s = 580.69 hs/s | erros 0 | latencia media sob carga 109.628 ms
+    CPU cliente: 22.9% de 2 nucleo(s) | CPU servidor: 0.993 nucleo(s)
+[tp] lan amostra 10/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5939 handshakes em 10.000 s = 593.89 hs/s | erros 0 | latencia media sob carga 107.938 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.992 nucleo(s)
+[tp] lan amostra 10/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 13955 handshakes em 10.000 s = 1395.49 hs/s | erros 0 | latencia media sob carga 41.385 ms
+    CPU cliente: 86.3% de 2 nucleo(s) | CPU servidor: 0.908 nucleo(s)
+
+========================================
+PERFIL wan
+========================================
+perfil wan aplicado: delay 40ms rate 100mbit (em cada sentido)
+--- experimento 1: latencia ---
+[lat] wan amostra 1/10 posicao 1 ecdsa
+  wan/P-384: 100 ok, 0 falhas
+    total ms: mediana 163.850 | p95 164.210 | p99 164.493 | min 163.433 | max 164.535
+    tls   ms: mediana 83.526 | p95 83.887 | p99 84.017
+[lat] wan amostra 1/10 posicao 2 mldsa
+  wan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 242.515 | p95 242.914 | p99 243.024 | min 241.890 | max 243.025
+    tls   ms: mediana 162.171 | p95 162.520 | p99 162.658
+[lat] wan amostra 2/10 posicao 1 mldsa
+  wan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 242.489 | p95 242.913 | p99 243.183 | min 241.900 | max 243.825
+    tls   ms: mediana 162.169 | p95 162.507 | p99 162.655
+[lat] wan amostra 2/10 posicao 2 ecdsa
+  wan/P-384: 100 ok, 0 falhas
+    total ms: mediana 163.854 | p95 164.207 | p99 164.323 | min 163.484 | max 164.416
+    tls   ms: mediana 83.550 | p95 83.847 | p99 83.912
+[lat] wan amostra 3/10 posicao 1 ecdsa
+  wan/P-384: 100 ok, 0 falhas
+    total ms: mediana 163.885 | p95 164.269 | p99 164.477 | min 163.421 | max 164.670
+    tls   ms: mediana 83.523 | p95 83.902 | p99 84.029
+[lat] wan amostra 3/10 posicao 2 mldsa
+  wan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 242.469 | p95 242.878 | p99 243.017 | min 241.923 | max 243.071
+    tls   ms: mediana 162.137 | p95 162.416 | p99 162.554
+[lat] wan amostra 4/10 posicao 1 mldsa
+  wan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 242.459 | p95 242.909 | p99 242.968 | min 241.880 | max 243.052
+    tls   ms: mediana 162.105 | p95 162.468 | p99 162.650
+[lat] wan amostra 4/10 posicao 2 ecdsa
+  wan/P-384: 100 ok, 0 falhas
+    total ms: mediana 163.813 | p95 164.356 | p99 164.418 | min 163.443 | max 164.428
+    tls   ms: mediana 83.529 | p95 83.918 | p99 84.014
+[lat] wan amostra 5/10 posicao 1 ecdsa
+  wan/P-384: 100 ok, 0 falhas
+    total ms: mediana 163.876 | p95 164.259 | p99 164.387 | min 163.394 | max 164.442
+    tls   ms: mediana 83.535 | p95 83.842 | p99 83.922
+[lat] wan amostra 5/10 posicao 2 mldsa
+  wan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 242.469 | p95 242.877 | p99 243.069 | min 241.943 | max 243.071
+    tls   ms: mediana 162.120 | p95 162.521 | p99 162.579
+[lat] wan amostra 6/10 posicao 1 mldsa
+  wan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 242.438 | p95 242.891 | p99 243.105 | min 241.997 | max 243.117
+    tls   ms: mediana 162.142 | p95 162.510 | p99 162.669
+[lat] wan amostra 6/10 posicao 2 ecdsa
+  wan/P-384: 100 ok, 0 falhas
+    total ms: mediana 163.902 | p95 164.238 | p99 164.402 | min 163.452 | max 164.416
+    tls   ms: mediana 83.531 | p95 83.867 | p99 83.958
+[lat] wan amostra 7/10 posicao 1 ecdsa
+  wan/P-384: 100 ok, 0 falhas
+    total ms: mediana 163.788 | p95 164.191 | p99 164.342 | min 163.397 | max 164.696
+    tls   ms: mediana 83.494 | p95 83.836 | p99 83.962
+[lat] wan amostra 7/10 posicao 2 mldsa
+  wan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 242.540 | p95 242.942 | p99 243.069 | min 242.009 | max 243.122
+    tls   ms: mediana 162.173 | p95 162.550 | p99 162.707
+[lat] wan amostra 8/10 posicao 1 mldsa
+  wan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 242.510 | p95 242.969 | p99 243.067 | min 241.804 | max 243.157
+    tls   ms: mediana 162.178 | p95 162.483 | p99 162.742
+[lat] wan amostra 8/10 posicao 2 ecdsa
+  wan/P-384: 100 ok, 0 falhas
+    total ms: mediana 163.877 | p95 164.204 | p99 164.345 | min 163.518 | max 164.370
+    tls   ms: mediana 83.530 | p95 83.821 | p99 83.882
+[lat] wan amostra 9/10 posicao 1 ecdsa
+  wan/P-384: 100 ok, 0 falhas
+    total ms: mediana 163.836 | p95 164.288 | p99 164.411 | min 163.468 | max 164.486
+    tls   ms: mediana 83.514 | p95 83.862 | p99 83.992
+[lat] wan amostra 9/10 posicao 2 mldsa
+  wan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 242.470 | p95 242.953 | p99 243.032 | min 242.017 | max 243.060
+    tls   ms: mediana 162.131 | p95 162.498 | p99 162.640
+[lat] wan amostra 10/10 posicao 1 mldsa
+  wan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 242.469 | p95 242.936 | p99 243.233 | min 241.848 | max 243.247
+    tls   ms: mediana 162.189 | p95 162.468 | p99 162.711
+[lat] wan amostra 10/10 posicao 2 ecdsa
+  wan/P-384: 100 ok, 0 falhas
+    total ms: mediana 163.846 | p95 164.217 | p99 164.390 | min 163.504 | max 164.560
+    tls   ms: mediana 83.523 | p95 83.859 | p99 83.927
+--- experimento 2: throughput (concorrencia 384) ---
+[tp] wan amostra 1/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  wan/P-384: 14497 handshakes em 10.000 s = 1449.69 hs/s | erros 0 | latencia media sob carga 266.287 ms
+    CPU cliente: 89.4% de 2 nucleo(s) | CPU servidor: 0.915 nucleo(s)
+[tp] wan amostra 1/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  wan/ML-DSA-65: 5534 handshakes em 10.000 s = 553.40 hs/s | erros 0 | latencia media sob carga 650.295 ms
+    CPU cliente: 23.9% de 2 nucleo(s) | CPU servidor: 0.994 nucleo(s)
+[tp] wan amostra 2/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  wan/ML-DSA-65: 5501 handshakes em 10.000 s = 550.09 hs/s | erros 0 | latencia media sob carga 669.389 ms
+    CPU cliente: 23.6% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+[tp] wan amostra 2/10 posicao 2 ecdsa
+  wan/P-384: 15339 handshakes em 10.000 s = 1533.89 hs/s | erros 0 | latencia media sob carga 249.341 ms
+    CPU cliente: 90.4% de 2 nucleo(s) | CPU servidor: 0.954 nucleo(s)
+    AVISO: cliente acima de 90% de CPU - o resultado pode estar limitado pelo cliente, nao pelo servidor
+[tp] wan amostra 3/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  wan/P-384: 14533 handshakes em 10.000 s = 1453.26 hs/s | erros 0 | latencia media sob carga 260.303 ms
+    CPU cliente: 89.2% de 2 nucleo(s) | CPU servidor: 0.927 nucleo(s)
+[tp] wan amostra 3/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  wan/ML-DSA-65: 5476 handshakes em 10.000 s = 547.59 hs/s | erros 0 | latencia media sob carga 696.176 ms
+    CPU cliente: 23.9% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+[tp] wan amostra 4/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  wan/ML-DSA-65: 5596 handshakes em 10.000 s = 559.59 hs/s | erros 0 | latencia media sob carga 661.672 ms
+    CPU cliente: 24.0% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+[tp] wan amostra 4/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  wan/P-384: 15497 handshakes em 10.043 s = 1543.01 hs/s | erros 0 | latencia media sob carga 249.612 ms
+    CPU cliente: 88.7% de 2 nucleo(s) | CPU servidor: 0.970 nucleo(s)
+[tp] wan amostra 5/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  wan/P-384: 15062 handshakes em 10.000 s = 1506.19 hs/s | erros 0 | latencia media sob carga 259.226 ms
+    CPU cliente: 89.3% de 2 nucleo(s) | CPU servidor: 0.950 nucleo(s)
+[tp] wan amostra 5/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  wan/ML-DSA-65: 5523 handshakes em 10.000 s = 552.29 hs/s | erros 0 | latencia media sob carga 677.783 ms
+    CPU cliente: 24.0% de 2 nucleo(s) | CPU servidor: 0.996 nucleo(s)
+[tp] wan amostra 6/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  wan/ML-DSA-65: 5555 handshakes em 10.000 s = 555.49 hs/s | erros 0 | latencia media sob carga 667.797 ms
+    CPU cliente: 23.8% de 2 nucleo(s) | CPU servidor: 0.996 nucleo(s)
+[tp] wan amostra 6/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  wan/P-384: 15786 handshakes em 10.001 s = 1578.45 hs/s | erros 0 | latencia media sob carga 243.407 ms
+    CPU cliente: 89.8% de 2 nucleo(s) | CPU servidor: 0.996 nucleo(s)
+[tp] wan amostra 7/10 posicao 1 ecdsa
+  wan/P-384: 15606 handshakes em 10.000 s = 1560.59 hs/s | erros 0 | latencia media sob carga 245.870 ms
+    CPU cliente: 91.6% de 2 nucleo(s) | CPU servidor: 0.959 nucleo(s)
+    AVISO: cliente acima de 90% de CPU - o resultado pode estar limitado pelo cliente, nao pelo servidor
+[tp] wan amostra 7/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  wan/ML-DSA-65: 5570 handshakes em 10.000 s = 556.99 hs/s | erros 0 | latencia media sob carga 680.821 ms
+    CPU cliente: 24.0% de 2 nucleo(s) | CPU servidor: 0.996 nucleo(s)
+[tp] wan amostra 8/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  wan/ML-DSA-65: 5560 handshakes em 10.000 s = 555.99 hs/s | erros 0 | latencia media sob carga 681.035 ms
+    CPU cliente: 24.0% de 2 nucleo(s) | CPU servidor: 0.994 nucleo(s)
+[tp] wan amostra 8/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  wan/P-384: 15464 handshakes em 10.007 s = 1545.36 hs/s | erros 0 | latencia media sob carga 253.259 ms
+    CPU cliente: 89.2% de 2 nucleo(s) | CPU servidor: 0.969 nucleo(s)
+[tp] wan amostra 9/10 posicao 1 ecdsa
+  wan/P-384: 15320 handshakes em 10.000 s = 1531.98 hs/s | erros 0 | latencia media sob carga 254.731 ms
+    CPU cliente: 90.2% de 2 nucleo(s) | CPU servidor: 0.951 nucleo(s)
+    AVISO: cliente acima de 90% de CPU - o resultado pode estar limitado pelo cliente, nao pelo servidor
+[tp] wan amostra 9/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  wan/ML-DSA-65: 5549 handshakes em 10.000 s = 554.90 hs/s | erros 0 | latencia media sob carga 683.701 ms
+    CPU cliente: 24.1% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+[tp] wan amostra 10/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  wan/ML-DSA-65: 5588 handshakes em 10.000 s = 558.80 hs/s | erros 0 | latencia media sob carga 668.593 ms
+    CPU cliente: 24.2% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+[tp] wan amostra 10/10 posicao 2 ecdsa
+  wan/P-384: 15312 handshakes em 10.001 s = 1531.10 hs/s | erros 0 | latencia media sob carga 248.832 ms
+    CPU cliente: 90.5% de 2 nucleo(s) | CPU servidor: 0.957 nucleo(s)
+    AVISO: cliente acima de 90% de CPU - o resultado pode estar limitado pelo cliente, nao pelo servidor
+
+========================================
+PERFIL lossy
+========================================
+perfil lossy aplicado: delay 75ms loss 1% rate 10mbit (em cada sentido)
+--- experimento 1: latencia ---
+[lat] lossy amostra 1/10 posicao 1 ecdsa
+  lossy/P-384: 100 ok, 0 falhas
+    total ms: mediana 307.191 | p95 762.041 | p99 1470.561 | min 306.691 | max 1498.551
+    tls   ms: mediana 156.622 | p95 157.000 | p99 611.333
+[lat] lossy amostra 1/10 posicao 2 mldsa
+  lossy/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 457.697 | p95 471.930 | p99 1499.634 | min 457.080 | max 1815.037
+    tls   ms: mediana 307.150 | p95 313.918 | p99 613.648
+[lat] lossy amostra 2/10 posicao 1 mldsa
+  lossy/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 457.672 | p95 609.440 | p99 1478.983 | min 457.101 | max 1485.627
+    tls   ms: mediana 307.097 | p95 321.450 | p99 462.224
+[lat] lossy amostra 2/10 posicao 2 ecdsa
+  lossy/P-384: 100 ok, 0 falhas
+    total ms: mediana 307.192 | p95 307.677 | p99 1458.616 | min 306.715 | max 1475.785
+    tls   ms: mediana 156.664 | p95 157.064 | p99 310.255
+[lat] lossy amostra 3/10 posicao 1 ecdsa
+  lossy/P-384: 100 ok, 0 falhas
+    total ms: mediana 307.143 | p95 307.588 | p99 775.260 | min 306.777 | max 1509.589
+    tls   ms: mediana 156.622 | p95 157.009 | p99 310.059
+[lat] lossy amostra 3/10 posicao 2 mldsa
+  lossy/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 457.666 | p95 934.142 | p99 1770.082 | min 456.906 | max 1780.980
+    tls   ms: mediana 307.099 | p95 612.036 | p99 785.373
+[lat] lossy amostra 4/10 posicao 1 mldsa
+  lossy/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 457.668 | p95 933.240 | p99 1631.900 | min 456.843 | max 1798.822
+    tls   ms: mediana 307.138 | p95 467.076 | p99 786.300
+[lat] lossy amostra 4/10 posicao 2 ecdsa
+  lossy/P-384: 100 ok, 0 falhas
+    total ms: mediana 307.178 | p95 330.633 | p99 775.330 | min 306.749 | max 1510.171
+    tls   ms: mediana 156.653 | p95 164.656 | p99 616.517
+[lat] lossy amostra 5/10 posicao 1 ecdsa
+  lossy/P-384: 100 ok, 0 falhas
+    total ms: mediana 307.187 | p95 307.613 | p99 1315.787 | min 306.874 | max 1482.178
+    tls   ms: mediana 156.646 | p95 156.963 | p99 610.785
+[lat] lossy amostra 5/10 posicao 2 mldsa
+  lossy/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 457.684 | p95 609.842 | p99 1798.077 | min 456.960 | max 1808.059
+    tls   ms: mediana 307.069 | p95 459.187 | p99 616.020
+[lat] lossy amostra 6/10 posicao 1 mldsa
+  lossy/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 457.609 | p95 472.137 | p99 1763.487 | min 456.957 | max 1778.366
+    tls   ms: mediana 307.066 | p95 321.543 | p99 613.963
+[lat] lossy amostra 6/10 posicao 2 ecdsa
+  lossy/P-384: 100 ok, 0 falhas
+    total ms: mediana 307.200 | p95 307.534 | p99 318.277 | min 306.772 | max 1355.858
+    tls   ms: mediana 156.645 | p95 156.897 | p99 157.105
+[lat] lossy amostra 7/10 posicao 1 ecdsa
+  lossy/P-384: 100 ok, 0 falhas
+    total ms: mediana 307.171 | p95 330.358 | p99 1312.566 | min 306.723 | max 1317.674
+    tls   ms: mediana 156.643 | p95 157.020 | p99 614.043
+[lat] lossy amostra 7/10 posicao 2 mldsa
+  lossy/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 457.678 | p95 608.749 | p99 1767.086 | min 456.811 | max 1809.319
+    tls   ms: mediana 307.096 | p95 321.052 | p99 613.752
+[lat] lossy amostra 8/10 posicao 1 mldsa
+  lossy/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 457.699 | p95 624.946 | p99 1470.602 | min 456.927 | max 1772.828
+    tls   ms: mediana 307.164 | p95 459.120 | p99 764.438
+[lat] lossy amostra 8/10 posicao 2 ecdsa
+  lossy/P-384: 100 ok, 0 falhas
+    total ms: mediana 307.186 | p95 307.724 | p99 1343.708 | min 306.825 | max 1360.653
+    tls   ms: mediana 156.658 | p95 157.093 | p99 610.718
+[lat] lossy amostra 9/10 posicao 1 ecdsa
+  lossy/P-384: 100 ok, 0 falhas
+    total ms: mediana 307.220 | p95 307.622 | p99 1325.566 | min 306.757 | max 1350.555
+    tls   ms: mediana 156.648 | p95 156.936 | p99 157.060
+[lat] lossy amostra 9/10 posicao 2 mldsa
+  lossy/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 457.656 | p95 458.451 | p99 1481.102 | min 456.948 | max 1774.085
+    tls   ms: mediana 307.120 | p95 307.539 | p99 460.216
+[lat] lossy amostra 10/10 posicao 1 mldsa
+  lossy/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 457.620 | p95 910.086 | p99 1805.412 | min 456.908 | max 2830.477
+    tls   ms: mediana 307.127 | p95 612.276 | p99 764.399
+[lat] lossy amostra 10/10 posicao 2 ecdsa
+  lossy/P-384: 100 ok, 0 falhas
+    total ms: mediana 307.191 | p95 764.446 | p99 1320.360 | min 306.757 | max 1477.348
+    tls   ms: mediana 156.646 | p95 322.276 | p99 615.568
+--- experimento 2: throughput (concorrencia 256) ---
+[tp] lossy amostra 1/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 4040 handshakes em 10.000 s = 404.00 hs/s | erros 0 | latencia media sob carga 638.273 ms
+    CPU cliente: 23.8% de 2 nucleo(s) | CPU servidor: 0.305 nucleo(s)
+[tp] lossy amostra 1/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 746 handshakes em 10.000 s = 74.60 hs/s | erros 0 | latencia media sob carga 3507.328 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.138 nucleo(s)
+[tp] lossy amostra 2/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 743 handshakes em 10.000 s = 74.30 hs/s | erros 0 | latencia media sob carga 3512.542 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.133 nucleo(s)
+[tp] lossy amostra 2/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3945 handshakes em 10.000 s = 394.50 hs/s | erros 0 | latencia media sob carga 656.999 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.297 nucleo(s)
+[tp] lossy amostra 3/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3983 handshakes em 10.000 s = 398.30 hs/s | erros 0 | latencia media sob carga 646.029 ms
+    CPU cliente: 23.5% de 2 nucleo(s) | CPU servidor: 0.299 nucleo(s)
+[tp] lossy amostra 3/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 751 handshakes em 10.000 s = 75.10 hs/s | erros 0 | latencia media sob carga 3501.262 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.133 nucleo(s)
+[tp] lossy amostra 4/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 741 handshakes em 10.000 s = 74.10 hs/s | erros 0 | latencia media sob carga 3527.807 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.135 nucleo(s)
+[tp] lossy amostra 4/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3975 handshakes em 10.000 s = 397.50 hs/s | erros 0 | latencia media sob carga 650.750 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.298 nucleo(s)
+[tp] lossy amostra 5/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3893 handshakes em 10.000 s = 389.30 hs/s | erros 0 | latencia media sob carga 661.113 ms
+    CPU cliente: 23.0% de 2 nucleo(s) | CPU servidor: 0.296 nucleo(s)
+[tp] lossy amostra 5/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 737 handshakes em 10.000 s = 73.70 hs/s | erros 0 | latencia media sob carga 3548.638 ms
+    CPU cliente: 4.0% de 2 nucleo(s) | CPU servidor: 0.136 nucleo(s)
+[tp] lossy amostra 6/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 744 handshakes em 10.000 s = 74.40 hs/s | erros 0 | latencia media sob carga 3495.925 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.134 nucleo(s)
+[tp] lossy amostra 6/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3916 handshakes em 10.000 s = 391.59 hs/s | erros 0 | latencia media sob carga 658.900 ms
+    CPU cliente: 23.1% de 2 nucleo(s) | CPU servidor: 0.300 nucleo(s)
+[tp] lossy amostra 7/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3963 handshakes em 10.000 s = 396.30 hs/s | erros 0 | latencia media sob carga 647.190 ms
+    CPU cliente: 23.1% de 2 nucleo(s) | CPU servidor: 0.299 nucleo(s)
+[tp] lossy amostra 7/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 741 handshakes em 10.000 s = 74.10 hs/s | erros 0 | latencia media sob carga 3506.493 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.138 nucleo(s)
+[tp] lossy amostra 8/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 749 handshakes em 10.000 s = 74.90 hs/s | erros 0 | latencia media sob carga 3508.449 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.133 nucleo(s)
+[tp] lossy amostra 8/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 4025 handshakes em 10.000 s = 402.49 hs/s | erros 0 | latencia media sob carga 641.507 ms
+    CPU cliente: 23.7% de 2 nucleo(s) | CPU servidor: 0.299 nucleo(s)
+[tp] lossy amostra 9/10 posicao 1 ecdsa
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 4000 handshakes em 10.000 s = 400.00 hs/s | erros 0 | latencia media sob carga 642.423 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.301 nucleo(s)
+[tp] lossy amostra 9/10 posicao 2 mldsa
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 740 handshakes em 10.000 s = 74.00 hs/s | erros 0 | latencia media sob carga 3549.681 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.136 nucleo(s)
+[tp] lossy amostra 10/10 posicao 1 mldsa
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 734 handshakes em 10.000 s = 73.40 hs/s | erros 0 | latencia media sob carga 3556.229 ms
+    CPU cliente: 4.0% de 2 nucleo(s) | CPU servidor: 0.134 nucleo(s)
+[tp] lossy amostra 10/10 posicao 2 ecdsa
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3940 handshakes em 10.000 s = 393.99 hs/s | erros 0 | latencia media sob carga 655.058 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.290 nucleo(s)
+
+--- encerrando servidores ---
+STOP sinal=15 handshakes_ok=437255 handshakes_falhos=565
+STOP sinal=15 handshakes_ok=164703 handshakes_falhos=96
+
+Concluido. Resultados em: /home/user/pqc-benchmark/results/tls/run_20261111T003638Z

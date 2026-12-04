@@ -1,0 +1,120 @@
+LATENCIA - P-384 | perfil lan | amostra 1 (posicao 1) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=EC cadeia=2 certs/1131 B
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.611 | p95 5.904 | p99 5.949 | min 4.786 | max 6.030
+    tls   ms: mediana 4.245 | p95 4.494 | p99 4.529
+LATENCIA - ML-DSA-65 | perfil lan | amostra 1 (posicao 2) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.810 | p95 6.432 | p99 7.182 | min 3.917 | max 7.378
+    tls   ms: mediana 3.420 | p95 5.117 | p99 5.912
+LATENCIA - ML-DSA-65 | perfil lan | amostra 2 (posicao 1) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.853 | p95 6.510 | p99 7.408 | min 3.983 | max 7.591
+    tls   ms: mediana 3.470 | p95 5.309 | p99 5.967
+LATENCIA - P-384 | perfil lan | amostra 2 (posicao 2) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=EC cadeia=2 certs/1131 B
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.610 | p95 5.902 | p99 6.029 | min 4.733 | max 6.270
+    tls   ms: mediana 4.276 | p95 4.472 | p99 4.648
+LATENCIA - P-384 | perfil lan | amostra 3 (posicao 1) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=EC cadeia=2 certs/1131 B
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.617 | p95 5.875 | p99 6.077 | min 4.801 | max 6.195
+    tls   ms: mediana 4.275 | p95 4.449 | p99 4.581
+LATENCIA - ML-DSA-65 | perfil lan | amostra 3 (posicao 2) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.728 | p95 6.224 | p99 6.722 | min 4.013 | max 9.722
+    tls   ms: mediana 3.319 | p95 4.878 | p99 5.302
+LATENCIA - ML-DSA-65 | perfil lan | amostra 4 (posicao 1) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.693 | p95 6.056 | p99 7.023 | min 4.008 | max 9.202
+    tls   ms: mediana 3.383 | p95 4.619 | p99 5.904
+LATENCIA - P-384 | perfil lan | amostra 4 (posicao 2) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=EC cadeia=2 certs/1131 B
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.532 | p95 5.853 | p99 5.904 | min 4.805 | max 5.997
+    tls   ms: mediana 4.164 | p95 4.416 | p99 4.471
+LATENCIA - P-384 | perfil lan | amostra 5 (posicao 1) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=EC cadeia=2 certs/1131 B
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.619 | p95 5.875 | p99 5.963 | min 4.753 | max 5.995
+    tls   ms: mediana 4.270 | p95 4.464 | p99 4.521
+LATENCIA - ML-DSA-65 | perfil lan | amostra 5 (posicao 2) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.758 | p95 6.179 | p99 6.660 | min 3.977 | max 8.308
+    tls   ms: mediana 3.437 | p95 4.767 | p99 5.474
+LATENCIA - ML-DSA-65 | perfil lan | amostra 6 (posicao 1) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.601 | p95 5.831 | p99 6.660 | min 3.989 | max 9.060
+    tls   ms: mediana 3.233 | p95 4.496 | p99 5.288
+LATENCIA - P-384 | perfil lan | amostra 6 (posicao 2) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=EC cadeia=2 certs/1131 B
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.663 | p95 5.884 | p99 5.956 | min 4.885 | max 6.130
+    tls   ms: mediana 4.300 | p95 4.474 | p99 4.524
+LATENCIA - P-384 | perfil lan | amostra 7 (posicao 1) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=EC cadeia=2 certs/1131 B
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.633 | p95 5.925 | p99 5.988 | min 4.720 | max 6.005
+    tls   ms: mediana 4.286 | p95 4.487 | p99 4.537
+LATENCIA - ML-DSA-65 | perfil lan | amostra 7 (posicao 2) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.742 | p95 6.665 | p99 7.627 | min 4.043 | max 7.851
+    tls   ms: mediana 3.417 | p95 5.359 | p99 6.313
+LATENCIA - ML-DSA-65 | perfil lan | amostra 8 (posicao 1) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.780 | p95 6.319 | p99 7.286 | min 3.955 | max 7.349
+    tls   ms: mediana 3.433 | p95 4.851 | p99 6.006
+LATENCIA - P-384 | perfil lan | amostra 8 (posicao 2) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=EC cadeia=2 certs/1131 B
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.648 | p95 5.921 | p99 5.971 | min 4.753 | max 5.979
+    tls   ms: mediana 4.292 | p95 4.477 | p99 4.551
+LATENCIA - P-384 | perfil lan | amostra 9 (posicao 1) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=EC cadeia=2 certs/1131 B
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.657 | p95 5.909 | p99 6.016 | min 4.853 | max 6.179
+    tls   ms: mediana 4.308 | p95 4.453 | p99 4.507
+LATENCIA - ML-DSA-65 | perfil lan | amostra 9 (posicao 2) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.816 | p95 6.759 | p99 8.383 | min 4.008 | max 10.952
+    tls   ms: mediana 3.406 | p95 5.279 | p99 7.120
+LATENCIA - ML-DSA-65 | perfil lan | amostra 10 (posicao 1) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=ML-DSA-65 cadeia=2 certs/11273 B
+  lan/ML-DSA-65: 100 ok, 0 falhas
+    total ms: mediana 4.697 | p95 6.094 | p99 7.321 | min 3.908 | max 7.778
+    tls   ms: mediana 3.405 | p95 4.649 | p99 5.868
+LATENCIA - P-384 | perfil lan | amostra 10 (posicao 2) | 100 conexoes + 10 warm-up
+afinidade: nucleos 1 (1)
+  negociado: TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768 folha=EC cadeia=2 certs/1131 B
+  lan/P-384: 100 ok, 0 falhas
+    total ms: mediana 5.586 | p95 5.854 | p99 5.956 | min 4.729 | max 5.958
+    tls   ms: mediana 4.235 | p95 4.417 | p99 4.543

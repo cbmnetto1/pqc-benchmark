@@ -1,0 +1,80 @@
+THROUGHPUT - P-384 | perfil lossy | amostra 1 (posicao 1) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 4017 handshakes em 10.000 s = 401.70 hs/s | erros 0 | latencia media sob carga 643.149 ms
+    CPU cliente: 23.6% de 2 nucleo(s) | CPU servidor: 0.296 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lossy | amostra 1 (posicao 2) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 740 handshakes em 10.000 s = 74.00 hs/s | erros 0 | latencia media sob carga 3543.003 ms
+    CPU cliente: 4.0% de 2 nucleo(s) | CPU servidor: 0.135 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lossy | amostra 2 (posicao 1) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 740 handshakes em 10.000 s = 74.00 hs/s | erros 0 | latencia media sob carga 3526.535 ms
+    CPU cliente: 4.0% de 2 nucleo(s) | CPU servidor: 0.138 nucleo(s)
+THROUGHPUT - P-384 | perfil lossy | amostra 2 (posicao 2) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3994 handshakes em 10.000 s = 399.39 hs/s | erros 0 | latencia media sob carga 643.215 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.297 nucleo(s)
+THROUGHPUT - P-384 | perfil lossy | amostra 3 (posicao 1) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 4112 handshakes em 10.000 s = 411.20 hs/s | erros 0 | latencia media sob carga 630.049 ms
+    CPU cliente: 24.0% de 2 nucleo(s) | CPU servidor: 0.303 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lossy | amostra 3 (posicao 2) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 740 handshakes em 10.000 s = 74.00 hs/s | erros 0 | latencia media sob carga 3543.353 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.137 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lossy | amostra 4 (posicao 1) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 739 handshakes em 10.000 s = 73.90 hs/s | erros 0 | latencia media sob carga 3565.344 ms
+    CPU cliente: 4.0% de 2 nucleo(s) | CPU servidor: 0.136 nucleo(s)
+THROUGHPUT - P-384 | perfil lossy | amostra 4 (posicao 2) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3878 handshakes em 10.000 s = 387.79 hs/s | erros 0 | latencia media sob carga 664.684 ms
+    CPU cliente: 22.4% de 2 nucleo(s) | CPU servidor: 0.289 nucleo(s)
+THROUGHPUT - P-384 | perfil lossy | amostra 5 (posicao 1) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 4022 handshakes em 10.000 s = 402.20 hs/s | erros 0 | latencia media sob carga 644.417 ms
+    CPU cliente: 23.6% de 2 nucleo(s) | CPU servidor: 0.297 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lossy | amostra 5 (posicao 2) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 743 handshakes em 10.000 s = 74.30 hs/s | erros 0 | latencia media sob carga 3537.252 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.136 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lossy | amostra 6 (posicao 1) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 737 handshakes em 10.000 s = 73.70 hs/s | erros 0 | latencia media sob carga 3534.112 ms
+    CPU cliente: 4.0% de 2 nucleo(s) | CPU servidor: 0.135 nucleo(s)
+THROUGHPUT - P-384 | perfil lossy | amostra 6 (posicao 2) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3877 handshakes em 10.000 s = 387.69 hs/s | erros 0 | latencia media sob carga 665.198 ms
+    CPU cliente: 22.7% de 2 nucleo(s) | CPU servidor: 0.291 nucleo(s)
+THROUGHPUT - P-384 | perfil lossy | amostra 7 (posicao 1) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 4017 handshakes em 10.000 s = 401.69 hs/s | erros 0 | latencia media sob carga 641.950 ms
+    CPU cliente: 23.7% de 2 nucleo(s) | CPU servidor: 0.298 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lossy | amostra 7 (posicao 2) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 739 handshakes em 10.000 s = 73.90 hs/s | erros 0 | latencia media sob carga 3555.147 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.138 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lossy | amostra 8 (posicao 1) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 741 handshakes em 10.000 s = 74.10 hs/s | erros 0 | latencia media sob carga 3529.619 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.133 nucleo(s)
+THROUGHPUT - P-384 | perfil lossy | amostra 8 (posicao 2) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3902 handshakes em 10.000 s = 390.19 hs/s | erros 0 | latencia media sob carga 659.156 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.298 nucleo(s)
+THROUGHPUT - P-384 | perfil lossy | amostra 9 (posicao 1) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 3932 handshakes em 10.000 s = 393.20 hs/s | erros 0 | latencia media sob carga 657.141 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.299 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lossy | amostra 9 (posicao 2) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 735 handshakes em 10.000 s = 73.50 hs/s | erros 0 | latencia media sob carga 3558.611 ms
+    CPU cliente: 4.0% de 2 nucleo(s) | CPU servidor: 0.134 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lossy | amostra 10 (posicao 1) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/ML-DSA-65: 753 handshakes em 10.000 s = 75.30 hs/s | erros 0 | latencia media sob carga 3549.386 ms
+    CPU cliente: 4.1% de 2 nucleo(s) | CPU servidor: 0.134 nucleo(s)
+THROUGHPUT - P-384 | perfil lossy | amostra 10 (posicao 2) | concorrencia 256 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lossy/P-384: 4038 handshakes em 10.000 s = 403.80 hs/s | erros 0 | latencia media sob carga 641.795 ms
+    CPU cliente: 23.5% de 2 nucleo(s) | CPU servidor: 0.297 nucleo(s)

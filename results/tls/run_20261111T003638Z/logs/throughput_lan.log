@@ -1,0 +1,83 @@
+THROUGHPUT - P-384 | perfil lan | amostra 1 (posicao 1) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 13754 handshakes em 10.025 s = 1372.02 hs/s | erros 0 | latencia media sob carga 46.531 ms
+    CPU cliente: 88.4% de 2 nucleo(s) | CPU servidor: 0.884 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lan | amostra 1 (posicao 2) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5918 handshakes em 10.000 s = 591.79 hs/s | erros 0 | latencia media sob carga 108.491 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.992 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lan | amostra 2 (posicao 1) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5944 handshakes em 10.000 s = 594.39 hs/s | erros 0 | latencia media sob carga 107.598 ms
+    CPU cliente: 23.4% de 2 nucleo(s) | CPU servidor: 0.993 nucleo(s)
+THROUGHPUT - P-384 | perfil lan | amostra 2 (posicao 2) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 13788 handshakes em 10.000 s = 1378.75 hs/s | erros 0 | latencia media sob carga 46.481 ms
+    CPU cliente: 85.9% de 2 nucleo(s) | CPU servidor: 0.902 nucleo(s)
+THROUGHPUT - P-384 | perfil lan | amostra 3 (posicao 1) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 12983 handshakes em 10.000 s = 1298.29 hs/s | erros 0 | latencia media sob carga 49.072 ms
+    CPU cliente: 91.6% de 2 nucleo(s) | CPU servidor: 0.833 nucleo(s)
+    AVISO: cliente acima de 90% de CPU - o resultado pode estar limitado pelo cliente, nao pelo servidor
+THROUGHPUT - ML-DSA-65 | perfil lan | amostra 3 (posicao 2) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5919 handshakes em 10.000 s = 591.89 hs/s | erros 0 | latencia media sob carga 108.020 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.993 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lan | amostra 4 (posicao 1) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5898 handshakes em 10.000 s = 589.79 hs/s | erros 0 | latencia media sob carga 108.188 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.993 nucleo(s)
+THROUGHPUT - P-384 | perfil lan | amostra 4 (posicao 2) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 13686 handshakes em 10.000 s = 1368.59 hs/s | erros 0 | latencia media sob carga 46.265 ms
+    CPU cliente: 88.4% de 2 nucleo(s) | CPU servidor: 0.882 nucleo(s)
+THROUGHPUT - P-384 | perfil lan | amostra 5 (posicao 1) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 15275 handshakes em 10.000 s = 1527.48 hs/s | erros 0 | latencia media sob carga 41.914 ms
+    CPU cliente: 80.4% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lan | amostra 5 (posicao 2) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5881 handshakes em 10.000 s = 588.10 hs/s | erros 0 | latencia media sob carga 108.754 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.992 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lan | amostra 6 (posicao 1) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5909 handshakes em 10.000 s = 590.90 hs/s | erros 0 | latencia media sob carga 108.142 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.992 nucleo(s)
+THROUGHPUT - P-384 | perfil lan | amostra 6 (posicao 2) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 12067 handshakes em 10.001 s = 1206.56 hs/s | erros 0 | latencia media sob carga 52.788 ms
+    CPU cliente: 96.1% de 2 nucleo(s) | CPU servidor: 0.769 nucleo(s)
+    AVISO: cliente acima de 90% de CPU - o resultado pode estar limitado pelo cliente, nao pelo servidor
+THROUGHPUT - P-384 | perfil lan | amostra 7 (posicao 1) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 15335 handshakes em 10.000 s = 1533.49 hs/s | erros 0 | latencia media sob carga 41.004 ms
+    CPU cliente: 81.1% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lan | amostra 7 (posicao 2) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5915 handshakes em 10.000 s = 591.50 hs/s | erros 0 | latencia media sob carga 108.159 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.993 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lan | amostra 8 (posicao 1) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5909 handshakes em 10.000 s = 590.89 hs/s | erros 0 | latencia media sob carga 108.417 ms
+    CPU cliente: 23.2% de 2 nucleo(s) | CPU servidor: 0.992 nucleo(s)
+THROUGHPUT - P-384 | perfil lan | amostra 8 (posicao 2) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 15395 handshakes em 10.000 s = 1539.49 hs/s | erros 0 | latencia media sob carga 41.286 ms
+    CPU cliente: 81.6% de 2 nucleo(s) | CPU servidor: 0.995 nucleo(s)
+THROUGHPUT - P-384 | perfil lan | amostra 9 (posicao 1) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 11922 handshakes em 10.000 s = 1192.20 hs/s | erros 0 | latencia media sob carga 52.509 ms
+    CPU cliente: 96.1% de 2 nucleo(s) | CPU servidor: 0.762 nucleo(s)
+    AVISO: cliente acima de 90% de CPU - o resultado pode estar limitado pelo cliente, nao pelo servidor
+THROUGHPUT - ML-DSA-65 | perfil lan | amostra 9 (posicao 2) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5807 handshakes em 10.000 s = 580.69 hs/s | erros 0 | latencia media sob carga 109.628 ms
+    CPU cliente: 22.9% de 2 nucleo(s) | CPU servidor: 0.993 nucleo(s)
+THROUGHPUT - ML-DSA-65 | perfil lan | amostra 10 (posicao 1) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/ML-DSA-65: 5939 handshakes em 10.000 s = 593.89 hs/s | erros 0 | latencia media sob carga 107.938 ms
+    CPU cliente: 23.3% de 2 nucleo(s) | CPU servidor: 0.992 nucleo(s)
+THROUGHPUT - P-384 | perfil lan | amostra 10 (posicao 2) | concorrencia 64 | janela 10.0 s (+3.0 s warm-up) | validacao da cadeia no cliente: nao
+afinidade: nucleos 1-2 (2)
+  lan/P-384: 13955 handshakes em 10.000 s = 1395.49 hs/s | erros 0 | latencia media sob carga 41.385 ms
+    CPU cliente: 86.3% de 2 nucleo(s) | CPU servidor: 0.908 nucleo(s)

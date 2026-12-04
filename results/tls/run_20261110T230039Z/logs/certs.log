@@ -1,0 +1,28 @@
+CARACTERIZACAO X.509
+========================================
+destino: /home/user/pqc-benchmark/results/tls/run_20261110T230039Z/certs | repeticoes: 1000 | SAN: DNS:pqc-server.test,IP:10.10.0.1
+afinidade: nucleos 3 (1)
+
+--- P-384 ---
+  P-384     root         DER    502 B | pk    97 B | SPKI   120 B | assinatura   104 B (ecdsa-with-SHA384)
+  P-384     intermediate DER    545 B | pk    97 B | SPKI   120 B | assinatura   103 B (ecdsa-with-SHA384)
+  P-384     leaf         DER    588 B | pk    97 B | SPKI   120 B | assinatura   103 B (ecdsa-with-SHA384)
+  P-384     cadeia enviada (folha+intermediaria): 1133 B | completa: 1635 B
+  P-384     issue_leaf             mediana     333.06 us | media     336.51 us | p95     364.78 us
+  P-384     parse_leaf             mediana      34.80 us | media      38.00 us | p95      55.82 us
+  P-384     parse_chain            mediana      72.39 us | media      75.66 us | p95      97.20 us
+  P-384     verify_leaf_signature  mediana     480.45 us | media     485.56 us | p95     539.45 us
+  P-384     verify_chain           mediana    1019.94 us | media    1018.38 us | p95    1109.52 us
+
+--- ML-DSA-65 ---
+  ML-DSA-65 root         DER   5573 B | pk  1952 B | SPKI  1974 B | assinatura  3309 B (ML-DSA-65)
+  ML-DSA-65 intermediate DER   5617 B | pk  1952 B | SPKI  1974 B | assinatura  3309 B (ML-DSA-65)
+  ML-DSA-65 leaf         DER   5656 B | pk  1952 B | SPKI  1974 B | assinatura  3309 B (ML-DSA-65)
+  ML-DSA-65 cadeia enviada (folha+intermediaria): 11273 B | completa: 16846 B
+  ML-DSA-65 issue_leaf             mediana     964.40 us | media    1170.88 us | p95    2680.70 us
+  ML-DSA-65 parse_leaf             mediana      31.60 us | media      34.43 us | p95      44.82 us
+  ML-DSA-65 parse_chain            mediana      63.09 us | media      68.81 us | p95      89.60 us
+  ML-DSA-65 verify_leaf_signature  mediana     203.28 us | media     211.13 us | p95     236.33 us
+  ML-DSA-65 verify_chain           mediana     415.76 us | media     422.31 us | p95     476.21 us
+
+Certificados e caracterizacao em: /home/user/pqc-benchmark/results/tls/run_20261110T230039Z/certs
